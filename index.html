@@ -12072,5 +12072,252 @@ animate();
   });
 })();
 </script>
+<!-- ==========================================
+     EXPANSION PART 35: MEGA OPEN-WORLD EXPANSION
+     (CITIES, SCHOOLS, HOUSES, FOREST, BEACH & NPCs)
+========================================== -->
+<script>
+(function initExpansionPart35MegaWorld() {
+  "use strict";
+
+  if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
+
+  const megaGroup = new THREE.Group();
+  megaGroup.name = 'HALLO_MEGA_WORLD_P35';
+  scene.add(megaGroup);
+
+  // Shared materials (low draw-call footprint)
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
+  const grassMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.95 });
+  const sandMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.9 });
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.72, roughness: 0.2 });
+  const wallLightMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+  const wallAccentMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.5 });
+  const roofRedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 });
+  const roofBlueMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.7 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+  const pineMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 });
+  const sakuraMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.75 });
+  const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+  function addBox(w, h, d, x, y, z, mat, solid) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.receiveShadow = true;
+    megaGroup.add(m);
+    if (solid && typeof addCollider === 'function') {
+      addCollider(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
+    }
+    return m;
+  }
+
+  function makeLabel(text, bg, fg) {
+    if (typeof makeSignTex === 'function') {
+      return new THREE.MeshBasicMaterial({ map: makeSignTex(text, bg || '#0f172a', fg || '#fde047') });
+    }
+    return new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  }
+
+  // 1. HARBOR CITY (-260, 40) - Skyline, Lighthouse & Docks
+  const HX = -260, HZ = 40;
+  addBox(120, 0.2, 140, HX, 0.02, HZ, roadMat, false);
+  const towers = [
+    [-36, -34, 18, 52, 18], [-10, -40, 22, 68, 20], [24, -30, 16, 44, 16],
+    [-38, 12, 20, 38, 18], [28, 16, 18, 48, 18], [-6, 44, 24, 30, 16]
+  ];
+  towers.forEach(([ox, oz, w, h, d], idx) => {
+    addBox(w, h, d, HX + ox, h / 2, HZ + oz, idx % 2 === 0 ? wallLightMat : wallAccentMat, true);
+  });
+  // Lighthouse
+  const lh = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 4.4, 34, 14), wallLightMat);
+  lh.position.set(HX + 48, 17, HZ + 54);
+  megaGroup.add(lh);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 10), lampGlowMat);
+  beacon.position.set(HX + 48, 35, HZ + 54);
+  megaGroup.add(beacon);
+  addBox(22, 3.2, 0.6, HX, 18, HZ - 42, makeLabel('⚓ HARBOR CITY', '#0c4a6e', '#fef08a'), false);
+
+  // 2. T.KOI ACADEMY EAST (265, -30) - Second School Campus
+  const SX = 265, SZ = -30;
+  addBox(110, 0.2, 110, SX, 0.02, SZ, grassMat, false);
+  addBox(64, 16, 18, SX, 8, SZ - 22, wallLightMat, true);
+  addBox(16, 14, 42, SX - 34, 7, SZ + 4, wallLightMat, true);
+  addBox(16, 14, 42, SX + 34, 7, SZ + 4, wallLightMat, true);
+  addBox(68, 2.2, 1.2, SX, 17.5, SZ - 12.5, roofBlueMat, false);
+  addBox(26, 3.6, 0.6, SX, 14.5, SZ - 12.2, makeLabel('🏫 T.KOI EAST', '#1e3a8a', '#fde047'), false);
+
+  // 3. SUBURBAN HOUSE DISTRICT (60, -290) - Neighborhood & Yards
+  const VX = 60, VZ = -290;
+  addBox(150, 0.2, 95, VX, 0.02, VZ, roadMat, false);
+  for (let i = -2; i <= 2; i++) {
+    const hx = VX + i * 26;
+    const hz = VZ - 22;
+    addBox(14, 8, 12, hx, 4, hz, wallLightMat, true);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(10.5, 5.5, 4), i % 2 === 0 ? roofRedMat : roofBlueMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.set(hx, 10.7, hz);
+    megaGroup.add(roof);
+    // Front yard & mailbox
+    addBox(16, 0.25, 8, hx, 0.14, hz + 10, grassMat, false);
+    addBox(0.6, 1.3, 0.6, hx + 5, 0.65, hz + 15, roofBlueMat, false);
+  }
+  addBox(24, 3.0, 0.6, VX, 10, VZ + 26, makeLabel('🏡 SUNNY VILLAS', '#14532d', '#fef08a'), false);
+
+  // 4. WHISPERING FOREST (-240, -220) - Instanced Trees & Campfire Clearing
+  const FX = -240, FZ = -220;
+  addBox(135, 0.2, 135, FX, 0.02, FZ, grassMat, false);
+  const TREE_COUNT = 72;
+  const trunksInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.45, 0.7, 4.5, 6), trunkMat, TREE_COUNT);
+  const crownsInst = new THREE.InstancedMesh(new THREE.ConeGeometry(3.2, 8.5, 7), pineMat, TREE_COUNT);
+  const dummy = new THREE.Object3D();
+  let placed = 0;
+  for (let i = 0; i < TREE_COUNT; i++) {
+    const angle = (i / TREE_COUNT) * Math.PI * 2 * 3.1;
+    const radius = 16 + (i % 9) * 6.8;
+    const tx = FX + Math.cos(angle) * radius;
+    const tz = FZ + Math.sin(angle) * radius;
+    dummy.position.set(tx, 2.25, tz);
+    dummy.rotation.set(0, i * 0.7, 0);
+    dummy.scale.setScalar(0.85 + (i % 4) * 0.2);
+    dummy.updateMatrix();
+    trunksInst.setMatrixAt(placed, dummy.matrix);
+
+    dummy.position.set(tx, 7.6, tz);
+    dummy.material = i % 5 === 0 ? sakuraMat : pineMat;
+    dummy.updateMatrix();
+    crownsInst.setMatrixAt(placed, dummy.matrix);
+    placed++;
+  }
+  megaGroup.add(trunksInst, crownsInst);
+  const fireGlow = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+  fireGlow.position.set(FX, 0.9, FZ);
+  megaGroup.add(fireGlow);
+
+  // 5. SUNSET COVE BEACH (260, 220) - Wide Shore, Piers & Umbrellas
+  const BX = 260, BZ = 220;
+  addBox(140, 0.2, 110, BX, 0.02, BZ, sandMat, false);
+  const coveSea = new THREE.Mesh(new THREE.PlaneGeometry(180, 90), waterMat);
+  coveSea.rotation.x = -Math.PI / 2;
+  coveSea.position.set(BX, -0.15, BZ + 78);
+  megaGroup.add(coveSea);
+  for (let u = -2; u <= 2; u++) {
+    const ux = BX + u * 22, uz = BZ - 8 + (u % 2) * 10;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.6, 6), wallLightMat);
+    pole.position.set(ux, 1.8, uz);
+    const canopy = new THREE.Mesh(new THREE.ConeGeometry(3.4, 1.3, 8), u % 2 === 0 ? roofRedMat : wallAccentMat);
+    canopy.position.set(ux, 3.8, uz);
+    megaGroup.add(pole, canopy);
+  }
+
+  // 6. LIVING NPC CROWD (36 Animated Wandering NPCs)
+  const NPC_NAMES = [
+    'Aoi', 'Haruka', 'Kenji', 'Mio', 'Daiki', 'Sora', 'Rin', 'Takumi',
+    'Yuna', 'Shota', 'Nana', 'Kaito', 'Mei', 'Riku', 'Emi', 'Soraia'
+  ];
+  const ZONES = [
+    { x: HX, z: HZ, r: 36 }, { x: SX, z: SZ, r: 34 }, { x: VX, z: VZ, r: 42 },
+    { x: FX, z: FZ, r: 22 }, { x: BX, z: BZ, r: 36 }, { x: 0, z: 24, r: 32 }
+  ];
+  const shirtMats = [
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8 }),
+    new THREE.MeshStandardMaterial({ color: 0xf472b6 }),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15 }),
+    new THREE.MeshStandardMaterial({ color: 0x4ade80 }),
+    new THREE.MeshStandardMaterial({ color: 0xa78bfa })
+  ];
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe9d6 });
+
+  const npcs = [];
+  for (let i = 0; i < 36; i++) {
+    const z = ZONES[i % ZONES.length];
+    const g = new THREE.Group();
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.1, 0.45), shirtMats[i % shirtMats.length]);
+    torso.position.y = 1.15;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), skinMat);
+    head.position.y = 2.02;
+    g.add(torso, head);
+
+    const ang = Math.random() * Math.PI * 2;
+    const dist = Math.random() * z.r;
+    const startX = z.x + Math.cos(ang) * dist;
+    const startZ = z.z + Math.sin(ang) * dist;
+    g.position.set(startX, 0.1, startZ);
+    megaGroup.add(g);
+
+    npcs.push({
+      mesh: g,
+      name: NPC_NAMES[i % NPC_NAMES.length],
+      homeX: z.x,
+      homeZ: z.z,
+      radius: z.r,
+      targetX: startX,
+      targetZ: startZ,
+      speed: 2.1 + (i % 4) * 0.45,
+      phase: i * 0.7
+    });
+  }
+
+  // 7. Fast-Travel Landmarks & Options Menu Shortcuts
+  const MEGA_WARPS = [
+    { label: '⚓ Harbor City', x: HX, y: 1, z: HZ + 36 },
+    { label: '🏫 T.Koi East', x: SX, y: 1, z: SZ + 26 },
+    { label: '🏡 Sunny Villas', x: VX, y: 1, z: VZ + 22 },
+    { label: '🌲 Whispering Forest', x: FX, y: 1, z: FZ + 14 },
+    { label: '🏖️ Sunset Cove', x: BX, y: 1, z: BZ + 10 }
+  ];
+  window._p35MegaLandmarks = MEGA_WARPS;
+
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    MEGA_WARPS.forEach(w => {
+      const btn = document.createElement('button');
+      btn.className = 'menu-btn';
+      btn.setAttribute('data-nav', 'opt');
+      btn.textContent = `🚀 Warp: ${w.label}`;
+      btn.onclick = () => {
+        if (typeof closeOptionsMenu === 'function') closeOptionsMenu();
+        if (typeof players !== 'undefined' && players[0]) {
+          players[0].mesh.position.set(w.x, w.y, w.z);
+          players[0].vy = 0;
+        }
+        if (typeof showBanner === 'function') showBanner(`🚀 Warped to ${w.label}!`);
+      };
+      optGrid.insertBefore(btn, optGrid.lastElementChild);
+    });
+  }
+
+  // 8. NPC Wander & Lighthouse Beacon Loop
+  const clk = new THREE.Clock();
+  function tickMegaWorld() {
+    requestAnimationFrame(tickMegaWorld);
+    try {
+      const dt = Math.min(clk.getDelta(), 0.05);
+      const t = clk.elapsedTime;
+
+      beacon.scale.setScalar(1 + Math.sin(t * 4) * 0.14);
+      fireGlow.scale.setScalar(1 + Math.sin(t * 11) * 0.16);
+
+      for (let i = 0; i < npcs.length; i++) {
+        const n = npcs[i];
+        const dx = n.targetX - n.mesh.position.x;
+        const dz = n.targetZ - n.mesh.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 1.2) {
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.random() * n.radius;
+          n.targetX = n.homeX + Math.cos(a) * r;
+          n.targetZ = n.homeZ + Math.sin(a) * r;
+        } else {
+          n.mesh.position.x += (dx / d) * n.speed * dt;
+          n.mesh.position.z += (dz / d) * n.speed * dt;
+          n.mesh.rotation.y = Math.atan2(dx, dz);
+          n.mesh.position.y = 0.1 + Math.abs(Math.sin(t * 7 + n.phase)) * 0.14;
+        }
+      }
+    } catch (e) {}
+  }
+  tickMegaWorld();
+})();
+</script>
 </body>
 </html>
