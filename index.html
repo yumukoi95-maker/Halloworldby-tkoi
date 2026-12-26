@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ハローワールド by T.Koi — 3Dアニメ学園ラブ＆アクション</title>
+  <title>ハローワールド by T.Koi — マルチプレイ完全版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,7 +24,7 @@
       height: 100dvh;
       overflow: hidden;
       font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
-      background: #0f172a;
+      background: #090d1a;
       overscroll-behavior: none;
     }
 
@@ -40,14 +40,27 @@
     canvas { display: block; width: 100%; height: 100%; }
 
     .anime-glass {
-      background: linear-gradient(135deg, rgba(20, 27, 54, 0.86), rgba(44, 22, 66, 0.82));
+      background: linear-gradient(135deg, rgba(16, 23, 48, 0.88), rgba(40, 18, 62, 0.84));
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 210, 235, 0.3);
-      box-shadow: 0 10px 28px rgba(15, 10, 35, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 210, 235, 0.32);
+      box-shadow: 0 10px 28px rgba(10, 8, 28, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
-    .meter-fill { transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .meter-fill { transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    #split-divider {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      transform: translateX(-50%);
+      z-index: 18;
+      background: linear-gradient(180deg, #38bdf8, #f472b6, #facc15);
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.9);
+      pointer-events: none;
+    }
 
     @keyframes floatPop {
       0% { opacity: 0; transform: translate(-50%, 8px) scale(0.75); }
@@ -59,7 +72,7 @@
       pointer-events: none;
       z-index: 9500;
       font-weight: 900;
-      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.88);
       animation: floatPop 1.2s ease-out forwards;
     }
 
@@ -97,11 +110,11 @@
     .ps5-shoulders { display: flex; gap: 8px; pointer-events: auto; }
 
     .ps5-shoulder-btn {
-      min-width: 60px;
+      min-width: 58px;
       height: 30px;
       padding: 0 10px;
       border-radius: 12px;
-      background: rgba(20, 27, 54, 0.82);
+      background: rgba(18, 25, 50, 0.84);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1.5px solid rgba(255, 255, 255, 0.28);
@@ -124,10 +137,10 @@
 
     .ps5-stick-base {
       position: relative;
-      width: 112px;
-      height: 112px;
+      width: 108px;
+      height: 108px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 35% 35%, rgba(36, 46, 78, 0.8), rgba(12, 16, 32, 0.92));
+      background: radial-gradient(circle at 35% 35%, rgba(36, 46, 78, 0.82), rgba(12, 16, 32, 0.92));
       border: 2px solid rgba(255, 220, 240, 0.3);
       box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.52), 0 8px 20px rgba(0, 0, 0, 0.42);
       pointer-events: auto;
@@ -136,11 +149,11 @@
       align-items: center;
       justify-content: center;
     }
-    .ps5-stick-base.small-stick { width: 86px; height: 86px; }
+    .ps5-stick-base.small-stick { width: 84px; height: 84px; }
 
     .ps5-stick-thumb {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 9999px;
       background: radial-gradient(circle at 30% 30%, #818cf8, #1e293b);
       border: 2px solid rgba(255, 255, 255, 0.65);
@@ -154,17 +167,17 @@
       pointer-events: none;
       will-change: transform;
     }
-    .ps5-stick-base.small-stick .ps5-stick-thumb { width: 34px; height: 34px; }
+    .ps5-stick-base.small-stick .ps5-stick-thumb { width: 32px; height: 32px; }
 
     .ps5-right-row { display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
-    .ps5-diamond { position: relative; width: 148px; height: 148px; pointer-events: none; }
+    .ps5-diamond { position: relative; width: 144px; height: 144px; pointer-events: none; }
 
     .ps5-face-btn {
       position: absolute;
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 9999px;
-      background: rgba(20, 27, 54, 0.86);
+      background: rgba(18, 25, 50, 0.88);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 2px solid rgba(255, 255, 255, 0.32);
@@ -178,10 +191,10 @@
       cursor: pointer;
     }
     .ps5-face-btn.active { transform: scale(0.88); background: rgba(65, 75, 110, 0.96); }
-    .ps5-face-btn.btn-triangle { top: 0; left: 50px; }
-    .ps5-face-btn.btn-circle   { top: 50px; right: 0; }
-    .ps5-face-btn.btn-cross    { bottom: 0; left: 50px; }
-    .ps5-face-btn.btn-square   { top: 50px; left: 0; }
+    .ps5-face-btn.btn-triangle { top: 0; left: 49px; }
+    .ps5-face-btn.btn-circle   { top: 49px; right: 0; }
+    .ps5-face-btn.btn-cross    { bottom: 0; left: 49px; }
+    .ps5-face-btn.btn-square   { top: 49px; left: 0; }
 
     .ps5-face-btn.action-ready {
       border-color: #f472b6;
@@ -192,31 +205,55 @@
     .ps5-btn-hint { font-size: 8px; font-weight: 900; color: #f8fafc; margin-top: -2px; }
 
     @media (max-width: 480px) {
-      .ps5-stick-base { width: 96px; height: 96px; }
-      .ps5-stick-base.small-stick { width: 72px; height: 72px; }
-      .ps5-stick-thumb { width: 40px; height: 40px; }
-      .ps5-diamond { width: 130px; height: 130px; }
-      .ps5-face-btn { width: 42px; height: 42px; }
-      .ps5-face-btn.btn-triangle { top: 0; left: 44px; }
-      .ps5-face-btn.btn-circle   { top: 44px; right: 0; }
-      .ps5-face-btn.btn-cross    { bottom: 0; left: 44px; }
-      .ps5-face-btn.btn-square   { top: 44px; left: 0; }
+      .ps5-stick-base { width: 92px; height: 92px; }
+      .ps5-stick-base.small-stick { width: 70px; height: 70px; }
+      .ps5-stick-thumb { width: 38px; height: 38px; }
+      .ps5-diamond { width: 126px; height: 126px; }
+      .ps5-face-btn { width: 40px; height: 40px; }
+      .ps5-face-btn.btn-triangle { top: 0; left: 43px; }
+      .ps5-face-btn.btn-circle   { top: 43px; right: 0; }
+      .ps5-face-btn.btn-cross    { bottom: 0; left: 43px; }
+      .ps5-face-btn.btn-square   { top: 43px; left: 0; }
     }
   </style>
 </head>
 <body class="text-slate-100">
   <div id="canvas-container"></div>
+  <div id="split-divider" class="hidden"></div>
   <div id="screen-fx" class="fixed inset-0 pointer-events-none z-20"></div>
 
-  <!-- TEKKEN 3D FIGHTING ARENA HUD (SHOWN ONLY IN FIGHTING MODE) -->
+  <!-- 2P SPLIT-SCREEN MINI HUDS (P1 LEFT, P2 RIGHT) -->
+  <div id="p1-split-hud" class="hidden fixed bottom-3 left-3 z-20 anime-glass rounded-2xl px-3 py-2 text-[11px] font-black pointer-events-none border-l-4 border-l-sky-400">
+    <div class="text-sky-300">P1: <span id="p1-hud-name">レン</span> <span id="p1-hud-veh" class="text-amber-300 ml-1">🚶 徒歩</span></div>
+    <div class="text-white text-[10px]">速度: <span id="p1-hud-spd">0</span> km/h • 乗り降り: Q / △</div>
+  </div>
+  <div id="p2-split-hud" class="hidden fixed bottom-3 right-3 z-20 anime-glass rounded-2xl px-3 py-2 text-[11px] font-black pointer-events-none border-r-4 border-r-pink-400 text-right">
+    <div class="text-pink-300">P2: <span id="p2-hud-name">ハナ</span> <span id="p2-hud-veh" class="text-amber-300 ml-1">🚶 徒歩</span></div>
+    <div class="text-white text-[10px]">速度: <span id="p2-hud-spd">0</span> km/h • 乗り降り: / / △</div>
+  </div>
+
+  <!-- ACTIVE EVENT HUD (SOCCER / HIDE & SEEK / HAUNTED HOUSE / ATHLETICS) -->
+  <div id="event-hud" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg pointer-events-auto"
+       style="margin-top: env(safe-area-inset-top);">
+    <div class="anime-glass rounded-2xl p-3 border-2 border-amber-400/80 shadow-2xl flex items-center justify-between gap-2">
+      <div>
+        <div id="ev-title" class="text-xs sm:text-sm font-black text-amber-300">⚽ 熱血3Dサッカー</div>
+        <div id="ev-status" class="text-[11px] font-bold text-white mt-0.5">⏱️ 90.0s • スコア 0 - 0</div>
+      </div>
+      <button id="btn-ev-exit" class="px-3 py-1.5 rounded-xl bg-rose-500/45 hover:bg-rose-500/65 border border-rose-300/50 text-xs font-black text-white cursor-pointer">
+        イベント終了
+      </button>
+    </div>
+  </div>
+
+  <!-- TEKKEN 3D FIGHTING ARENA HUD -->
   <div id="tekken-hud" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl pointer-events-auto"
        style="margin-top: env(safe-area-inset-top);">
     <div class="anime-glass rounded-2xl p-3 border-2 border-rose-400/80 shadow-2xl">
       <div class="flex items-center justify-between gap-3">
-        <!-- P1 REN -->
         <div class="flex-1">
           <div class="flex justify-between text-xs font-black mb-1">
-            <span class="text-sky-300">レン (P1)</span>
+            <span id="tk-p1-name" class="text-sky-300">レン (P1)</span>
             <span id="tk-p1-hp-txt" class="text-white">100</span>
           </div>
           <div class="h-3.5 bg-slate-900 rounded-full overflow-hidden border border-white/25">
@@ -226,14 +263,10 @@
             <div id="tk-p1-super" class="meter-fill h-full bg-gradient-to-r from-amber-400 to-rose-500" style="width:40%"></div>
           </div>
         </div>
-
-        <!-- VS & EXIT -->
         <div class="flex flex-col items-center">
           <span class="text-lg font-black text-amber-300 leading-none">VS</span>
           <button id="btn-tk-exit" class="mt-1 px-2.5 py-0.5 rounded-lg bg-white/15 hover:bg-rose-500/50 text-[10px] font-black text-white cursor-pointer">終了</button>
         </div>
-
-        <!-- P2 OPPONENT -->
         <div class="flex-1">
           <div class="flex justify-between text-xs font-black mb-1">
             <span id="tk-p2-hp-txt" class="text-white">100</span>
@@ -246,51 +279,34 @@
         </div>
       </div>
       <div class="text-center text-[10px] font-bold text-slate-200 mt-1.5">
-        □ / J: 3連パンチ • △ / K: 回し蹴り • ○ / L: 必殺波動アッパー • ✕ / Space: ジャンプ • L1 / Shift: ガード
+        P1: □/J パンチ • △/K キック • ○/L 必殺波動 • ✕/Space ジャンプ • Shift ガード
       </div>
     </div>
   </div>
 
-  <!-- ATHLETICS SKY PARKOUR HUD (SHOWN ONLY IN ATHLETICS MODE) -->
-  <div id="athletics-hud" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md pointer-events-auto"
-       style="margin-top: env(safe-area-inset-top);">
-    <div class="anime-glass rounded-2xl p-3 border-2 border-emerald-400/80 shadow-2xl flex items-center justify-between gap-2">
-      <div>
-        <div class="text-xs font-black text-emerald-300">🏃‍♂️ スカイライン・アスレチック</div>
-        <div class="text-[11px] font-bold text-white mt-0.5">
-          ⏱️ <span id="ath-timer" class="text-amber-300">0.0s</span> • 🚩 CP: <span id="ath-cp">1</span>/3 • ⭐ <span id="ath-stars">0</span>
-        </div>
-      </div>
-      <button id="btn-ath-exit" class="px-3 py-1.5 rounded-xl bg-rose-500/40 hover:bg-rose-500/60 border border-rose-300/50 text-xs font-black text-white cursor-pointer">
-        アスレチック終了
-      </button>
-    </div>
-  </div>
-
-  <!-- TOP-LEFT HUD: COLLAPSIBLE 6-STEP STORY QUEST GUIDE & STATS -->
-  <div id="main-hud-left" class="fixed top-2.5 left-2.5 sm:top-4 sm:left-4 z-20 flex flex-col gap-2 w-[245px] sm:w-[310px] pointer-events-none"
+  <!-- TOP-LEFT HUD: 8-CHAPTER STORY GUIDE & STATS -->
+  <div id="main-hud-left" class="fixed top-2.5 left-2.5 sm:top-4 sm:left-4 z-20 flex flex-col gap-2 w-[240px] sm:w-[300px] pointer-events-none"
        style="padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left);">
     <div class="anime-glass rounded-2xl p-3 pointer-events-auto border-l-4 border-l-pink-400">
       <div class="flex items-center justify-between mb-1">
         <span id="quest-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-gradient-to-r from-pink-500/40 to-amber-400/40 text-pink-100 border border-pink-300/50">
-          STEP 1 / 6
+          CH 1 / 8
         </span>
         <button id="btn-toggle-guide" class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-amber-200 cursor-pointer">
           📖 ストーリーガイド ▼
         </button>
       </div>
-      <h1 id="quest-title" class="text-sm font-black text-white leading-tight">ハナと話して学園を探索しよう</h1>
+      <h1 id="quest-title" class="text-xs sm:text-sm font-black text-white leading-tight">ハナと学園祭の幕開け</h1>
       <p id="quest-desc" class="text-[11px] text-pink-100 mt-0.5 leading-snug">
-        さくら広場にいるハナに近づいて「○ はなす」を押そう！
+        さくら広場のハナに近づいて「○ はなす」を押そう！
       </p>
       <div class="mt-1.5 flex items-center justify-between text-[11px] font-bold">
-        <span id="zone-badge" class="text-sky-200 truncate max-w-[160px]">🌸 さくら広場</span>
+        <span id="zone-badge" class="text-sky-200 truncate max-w-[155px]">🌸 さくら広場</span>
         <span id="compass-dist" class="text-amber-300">➤ 12m</span>
       </div>
       <div id="story-guide-list" class="hidden mt-2.5 pt-2 border-t border-white/15 space-y-1 max-h-[210px] overflow-y-auto pr-0.5 text-[10px]"></div>
     </div>
 
-    <!-- AFFINITY, COURAGE & COINS -->
     <div class="anime-glass rounded-2xl p-2.5 pointer-events-auto">
       <div class="grid grid-cols-2 gap-2 text-[10px] font-bold">
         <div>
@@ -307,22 +323,22 @@
         </div>
       </div>
       <div class="flex items-center justify-between text-[10px] text-slate-200 font-bold mt-1.5">
-        <span>🪙 コイン: <span id="val-coins" class="text-amber-300">0</span></span>
-        <span>⭐ スター: <span id="val-stars" class="text-amber-300">0</span>/10</span>
-        <span id="gamepad-text" class="text-emerald-300">🎮 OK</span>
+        <span>🪙 <span id="val-coins" class="text-amber-300">0</span></span>
+        <span id="veh-hud-badge" class="text-emerald-300">🚶 徒歩</span>
+        <span id="gp-hud-badge" class="text-sky-300">🎮 1P</span>
       </div>
     </div>
   </div>
 
-  <!-- TOP-RIGHT HUD: MINIGAMES, 9-TRACK BGM, TIME, PAD, MINIMAP -->
+  <!-- TOP-RIGHT HUD: EVENTS HUB, 9-TRACK BGM, TIME, PAD, MINIMAP -->
   <div id="main-hud-right" class="fixed top-2.5 right-2.5 sm:top-4 sm:right-4 z-20 flex flex-col items-end gap-1.5"
        style="padding-top: env(safe-area-inset-top); padding-right: env(safe-area-inset-right);">
     <div class="anime-glass rounded-2xl p-1.5 flex flex-wrap justify-end gap-1 max-w-[260px] sm:max-w-none">
-      <button id="btn-minigame-hub" class="px-2.5 py-1 rounded-xl text-[11px] font-black bg-gradient-to-r from-rose-500/50 to-amber-500/50 hover:brightness-110 text-white border border-amber-300/60 cursor-pointer">
-        🎮 ミニゲーム
+      <button id="btn-event-hub" class="px-2.5 py-1 rounded-xl text-[11px] font-black bg-gradient-to-r from-rose-500/55 to-amber-500/55 hover:brightness-110 text-white border border-amber-300/60 cursor-pointer">
+        🎮 イベント＆ミニゲーム
       </button>
       <button id="btn-bgm-menu" class="px-2 py-1 rounded-xl text-[11px] font-black bg-pink-500/35 hover:bg-pink-500/50 text-pink-100 border border-pink-300/45 cursor-pointer">
-        🎵 BGM切替
+        🎵 BGM
       </button>
       <button id="btn-time" class="px-2 py-1 rounded-xl text-[11px] font-black bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-300/40 cursor-pointer">
         ☀️ 昼
@@ -332,8 +348,7 @@
       </button>
     </div>
 
-    <!-- 9-TRACK ROMANTIC & ACTION ANISONG BGM SELECTOR -->
-    <div id="bgm-panel" class="hidden anime-glass rounded-2xl p-2.5 w-[250px] text-xs space-y-1.5 border border-pink-300/50 max-h-[62dvh] overflow-y-auto">
+    <div id="bgm-panel" class="hidden anime-glass rounded-2xl p-2.5 w-[250px] text-xs space-y-1.5 border border-pink-300/50 max-h-[60dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <span class="font-black text-pink-200">🎵 アニソンBGM (9曲)</span>
         <div class="flex gap-1">
@@ -344,13 +359,12 @@
       <div id="bgm-track-list" class="flex flex-col gap-1"></div>
     </div>
 
-    <!-- MINIMAP -->
     <div class="anime-glass rounded-2xl p-1.5 relative">
-      <canvas id="minimap" width="132" height="132" class="w-[96px] h-[96px] sm:w-[128px] sm:h-[128px] rounded-xl block"></canvas>
+      <canvas id="minimap" width="132" height="132" class="w-[92px] h-[92px] sm:w-[126px] sm:h-[126px] rounded-xl block"></canvas>
       <div class="flex justify-between text-[9px] text-slate-200 font-bold px-1 mt-0.5">
-        <span class="text-pink-300">♥ハナ</span>
+        <span class="text-sky-300">●P1</span>
+        <span class="text-pink-300">●P2/ハナ</span>
         <span class="text-amber-300">★目標</span>
-        <span class="text-rose-400">👑T.Koi</span>
       </div>
     </div>
   </div>
@@ -391,61 +405,111 @@
         </div>
         <div class="ps5-diamond">
           <button id="ps5-triangle" class="ps5-face-btn btn-triangle" aria-label="△">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.6" stroke-linejoin="round">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.6" stroke-linejoin="round">
               <polygon points="12,4 21,19 3,19" />
             </svg>
-            <span id="ps5-tri-hint" class="ps5-btn-hint">チャイム</span>
+            <span id="ps5-tri-hint" class="ps5-btn-hint">乗り物</span>
           </button>
           <button id="ps5-circle" class="ps5-face-btn btn-circle" aria-label="○">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.6">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.6">
               <circle cx="12" cy="12" r="8" />
             </svg>
             <span id="ps5-circle-hint" class="ps5-btn-hint">はなす</span>
           </button>
           <button id="ps5-cross" class="ps5-face-btn btn-cross" aria-label="✕">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.8" stroke-linecap="round">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.8" stroke-linecap="round">
               <line x1="6" y1="6" x2="18" y2="18" />
               <line x1="18" y1="6" x2="6" y2="18" />
             </svg>
             <span id="ps5-cross-hint" class="ps5-btn-hint">ジャンプ</span>
           </button>
           <button id="ps5-square" class="ps5-face-btn btn-square" aria-label="□">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e879f9" stroke-width="2.6" stroke-linejoin="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e879f9" stroke-width="2.6" stroke-linejoin="round">
               <rect x="5" y="5" width="14" height="14" rx="1.5" />
             </svg>
-            <span id="ps5-sq-hint" class="ps5-btn-hint">ガイド</span>
+            <span id="ps5-sq-hint" class="ps5-btn-hint">キック</span>
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- TITLE / START OVERLAY -->
-  <div id="start-modal" class="fixed inset-0 z-[9200] flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-[4px]">
-    <div class="anime-glass max-w-lg w-full rounded-3xl p-6 border-2 border-pink-400/80 shadow-2xl text-center">
-      <div class="inline-block px-3 py-1 rounded-full bg-gradient-to-r from-pink-500/40 to-sky-500/40 border border-pink-300/60 text-pink-100 text-xs font-black tracking-wider mb-2">
-        🌸 3Dアニメ学園ラブ＆アクションRPG（日本語完全版）
+  <!-- TITLE / 1P & 2P MULTIPLAYER CONTROLLER SETUP SCREEN -->
+  <div id="start-modal" class="fixed inset-0 z-[9200] flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm overflow-y-auto">
+    <div class="anime-glass max-w-2xl w-full rounded-3xl p-5 sm:p-6 border-2 border-pink-400/80 shadow-2xl text-center my-auto">
+      <div class="inline-block px-3 py-1 rounded-full bg-gradient-to-r from-pink-500/40 to-sky-500/40 border border-pink-300/60 text-pink-100 text-[11px] font-black tracking-wider mb-1.5">
+        🌸 3Dオープンワールド・マルチプレイ学園RPG
       </div>
       <h2 class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-white to-amber-200 tracking-tight">
-        ハローワールド
+        ハローワールド by T.Koi
       </h2>
-      <p class="text-sm font-black text-amber-300 mb-3">HALLO WORLD by T.Koi</p>
-      <p class="text-xs sm:text-sm text-slate-100 leading-relaxed mb-4">
-        主人公 <span class="text-sky-300 font-black">レン</span> となって、カラフルな3D学園を大冒険！<br/>
-        <span class="text-pink-300 font-black">ロマンチックなアニソン9曲</span>・<span class="text-amber-300 font-black">6教科クイズ</span>・<span class="text-rose-300 font-black">鉄拳3D格闘</span>・<span class="text-emerald-300 font-black">天空アスレチック</span>を楽しもう！
-      </p>
-      <div class="bg-slate-950/65 rounded-2xl p-3 text-left text-xs text-slate-100 space-y-1.5 mb-5 border border-white/15">
-        <div>🗣️ <span class="font-black text-emerald-300">○ボタンでフルボイス:</span> 31人全員ちがう日本語ボイス（押すまで無音）</div>
-        <div>💻 <span class="font-black text-sky-300">HALLO PC & 6教科クイズ:</span> プログラミング・算数・理科・英語・漢字！</div>
-        <div>🥊 <span class="font-black text-rose-300">鉄拳3D格闘 & 🏃‍♂️ 天空アスレチック:</span> 右上「🎮 ミニゲーム」から即プレイOK！</div>
+      <p class="text-xs font-black text-amber-300 mb-3">マルチプレイ分割画面・乗り物・かくれんぼ・サッカー・お化け屋敷・鉄拳・6教科クイズ</p>
+
+      <!-- 1P vs 2P MODE SELECT -->
+      <div class="grid grid-cols-2 gap-2.5 mb-3">
+        <button id="mode-1p" class="p-3 rounded-2xl border-2 border-sky-400 bg-sky-500/35 text-left cursor-pointer transition">
+          <div class="text-sm font-black text-white">👤 1P ソロプレイ</div>
+          <div class="text-[10px] text-sky-100 mt-0.5">フルスクリーンでじっくり冒険</div>
+        </button>
+        <button id="mode-2p" class="p-3 rounded-2xl border-2 border-white/20 bg-white/10 text-left cursor-pointer transition">
+          <div class="text-sm font-black text-white">👥 2P マルチプレイ分割画面</div>
+          <div class="text-[10px] text-pink-100 mt-0.5">左右2画面で協力＆対戦！</div>
+        </button>
       </div>
+
+      <!-- CHARACTER SELECTORS (P1 & P2) -->
+      <div class="grid grid-cols-2 gap-2.5 mb-3 text-left">
+        <div class="bg-slate-950/65 rounded-2xl p-2.5 border border-sky-400/40">
+          <label class="text-[10px] font-black text-sky-300 block mb-1">P1 キャラクター (WASD / PS5 1P)</label>
+          <select id="sel-p1-char" class="w-full rounded-xl bg-slate-900 text-white text-xs font-bold p-2 border border-white/20">
+            <option value="ren" selected>レン (主人公)</option>
+            <option value="hana">ハナ (ヒロイン)</option>
+            <option value="tkoi">T.Koi (ボス)</option>
+            <option value="hanami">ハナミ</option>
+            <option value="ao">アオ</option>
+            <option value="fumio">フミオ</option>
+            <option value="yayoi">ヤヨイ</option>
+            <option value="yuika">ユイカ</option>
+            <option value="haruto">ハルト</option>
+          </select>
+        </div>
+        <div class="bg-slate-950/65 rounded-2xl p-2.5 border border-pink-400/40">
+          <label class="text-[10px] font-black text-pink-300 block mb-1">P2 キャラクター (矢印キー / PS5 2P)</label>
+          <select id="sel-p2-char" class="w-full rounded-xl bg-slate-900 text-white text-xs font-bold p-2 border border-white/20">
+            <option value="hana" selected>ハナ (ヒロイン)</option>
+            <option value="ren">レン (主人公)</option>
+            <option value="tkoi">T.Koi (ボス)</option>
+            <option value="hanami">ハナミ</option>
+            <option value="ao">アオ</option>
+            <option value="fumio">フミオ</option>
+            <option value="yayoi">ヤヨイ</option>
+            <option value="yuika">ユイカ</option>
+            <option value="haruto">ハルト</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- LIVE PS5 DUALSENSE STATUS -->
+      <div class="bg-slate-950/65 rounded-2xl p-2.5 text-left text-[11px] text-slate-100 space-y-1 mb-4 border border-white/15">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-black text-amber-300">🎮 PS5 DualSense 接続状況:</span>
+          <div class="flex gap-1.5">
+            <span id="title-gp1" class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px] font-black">1P: キーボード/タッチ</span>
+            <span id="title-gp2" class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px] font-black">2P: 矢印キー</span>
+          </div>
+        </div>
+        <div class="text-[10px] text-slate-300">
+          🚲 乗り物: 近くで <b class="text-emerald-300">△ / Q (P1)</b>・<b class="text-pink-300">/ (P2)</b> で乗降 • 🗣️ 会話: <b class="text-pink-300">○ / E</b> を押した時だけフルボイス再生！
+        </div>
+      </div>
+
       <button id="btn-start-game" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-400 to-amber-400 hover:brightness-110 text-white font-black text-base shadow-xl cursor-pointer transition transform active:scale-95">
         🌸 ぼうけんをはじめる（音声＆BGMオン）
       </button>
     </div>
   </div>
 
-  <!-- VOICED JAPANESE DIALOGUE MODAL (z-index: 9000) -->
+  <!-- VOICED JAPANESE DIALOGUE MODAL -->
   <div id="dialogue-modal" class="hidden fixed inset-0 z-[9000] flex items-end justify-center p-3 sm:p-6 bg-slate-950/45 backdrop-blur-[2px]">
     <div class="anime-glass w-full max-w-2xl rounded-3xl p-5 border-2 border-pink-300/50 shadow-2xl relative">
       <div class="flex items-center justify-between mb-3">
@@ -468,31 +532,31 @@
     </div>
   </div>
 
-  <!-- UNIVERSAL ZERO-FREEZE MODAL FOR HALLO PC QUIZ, MINIGAME HUB & TEKKEN SELECT (z-index: 9000) -->
+  <!-- UNIVERSAL ZERO-FREEZE UI MODAL (HALLO PC QUIZ, EVENT HUB, TEKKEN SELECT) -->
   <div id="ui-modal" class="hidden fixed inset-0 z-[9000] flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md">
     <div class="anime-glass w-full max-w-xl max-h-[88dvh] overflow-y-auto rounded-3xl p-5 border-2 border-sky-400/75 shadow-2xl">
       <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/15">
-        <h3 id="ui-modal-title" class="text-base sm:text-lg font-black text-white">💻 HALLO PC クイズ</h3>
+        <h3 id="ui-modal-title" class="text-base sm:text-lg font-black text-white">🎮 イベント＆ミニゲーム</h3>
         <button id="ui-modal-close" class="px-3.5 py-1.5 rounded-xl bg-rose-500/40 hover:bg-rose-500/60 border border-rose-300/50 text-xs font-black text-white cursor-pointer">
-          ✕ もどる (教室へ戻る)
+          ✕ もどる
         </button>
       </div>
       <div id="ui-modal-body" class="space-y-3 text-sm text-slate-100"></div>
     </div>
   </div>
 
-  <!-- SAKURA KOKUHAKU ENDING BANNER -->
+  <!-- SAKURA KOKUHAKU FINALE MODAL -->
   <div id="ending-modal" class="hidden fixed inset-0 z-[9100] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
     <div class="anime-glass max-w-md w-full rounded-3xl p-6 border-2 border-pink-400 shadow-2xl text-center">
       <div class="text-3xl mb-2">🌸🎆💖</div>
-      <div class="inline-block px-3 py-1 rounded-full bg-pink-500/35 text-pink-100 text-xs font-black mb-2">ハローワールド — 奇跡の告白エンディング</div>
+      <div class="inline-block px-3 py-1 rounded-full bg-pink-500/35 text-pink-100 text-xs font-black mb-2">ハローワールド — 奇跡の告白フィナーレ</div>
       <h2 class="text-2xl font-black text-white mb-2">伝説の告白桜の下で</h2>
       <p class="text-xs sm:text-sm text-slate-100 leading-relaxed mb-4">
         夕暮れと花火に照らされながら、ハナはキラキラした瞳でうなずいた。<br/>
-        「うん、レンくん！これからもずっと、毎日いっしょに帰ろうね！」
+        「うん、レンくん！これからもずっと、みんなと一緒に最高の毎日を過ごそうね！」
       </p>
       <div class="grid grid-cols-2 gap-2 text-xs font-black bg-slate-950/70 rounded-2xl p-3 mb-4">
-        <div class="text-pink-300">♥ ハナ好感度: <span id="end-love">100</span></div>
+        <div class="text-pink-300">♥ 好感度: <span id="end-love">100</span></div>
         <div class="text-sky-300">✨ ゆうき: <span id="end-courage">100</span></div>
       </div>
       <button id="btn-free-roam" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-400 text-white font-black text-sm cursor-pointer">
@@ -505,52 +569,51 @@
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
     // =========================================================================
-    // 1. GLOBAL STATE & 6-STEP STORY PROGRESSION
+    // 1. GLOBAL STATE & 8-CHAPTER MULTIPLAYER STORY
     // =========================================================================
     const state = {
       started: false,
-      mode: 'explore', // 'explore' | 'tekken' | 'athletics'
+      is2P: false,
+      p1Char: 'ren',
+      p2Char: 'hana',
+      mode: 'explore', // 'explore' | 'tekken' | 'athletics' | 'soccer' | 'hideseek' | 'haunted'
       uiModalOpen: false,
       dialogueOpen: false,
       guideExpanded: false,
-      storyStep: 1, // 1..6, 7 = complete
-      charmGreenhouse: false,
-      charmShrine: false,
+      storyStep: 1, // 1..8, 9 = complete
       love: 30,
       courage: 25,
       coins: 0,
-      stars: 0,
       timeMode: 1, // 0: 朝, 1: 昼, 2: 夕焼け, 3: 星空
       bgmAuto: true,
       bgmMuted: false,
       bgmTrack: 0,
       kokuhakuCinematic: false,
       nearbyInteract: null,
-      dashCooldown: 0,
-      dashTimer: 0,
       shake: 0,
       lastPCExitPos: null
     };
 
-    const STORY_STEPS = [
-      { n: 1, title: 'STEP 1: ハナと話して学園を探索しよう', desc: 'さくら広場の「ハナ」に近づいて ○ はなす を押そう！' },
-      { n: 2, title: 'STEP 2: 教室5-AのHALLO PCでクイズ挑戦', desc: '教室5-Aの青いPC（または🎮ミニゲーム）で好きな教科クイズをクリア！' },
-      { n: 3, title: 'STEP 3: アスレチックか鉄拳で腕試し！', desc: 'スカイライン・アスレチックか鉄拳3Dアリーナに挑戦しよう！' },
-      { n: 4, title: 'STEP 4: 告白の桜のお守りを集めよう', desc: '桜ガラス温室と神社の鐘で2つのお守りをゲットしよう！' },
-      { n: 5, title: 'STEP 5: 体育館で最終ボス・T.Koiに勝利！', desc: '体育館のバトルリングで最終ボス・T.Koiを鉄拳バトルで倒そう！' },
-      { n: 6, title: 'STEP 6: 伝説の告白桜でハナに告白しよう', desc: '夕焼けまたは星空の下、伝説の告白桜で待つハナに想いを伝えよう！' }
+    const STORY_CHAPTERS = [
+      { n: 1, title: 'CH1: ハナと学園祭の幕開け', desc: 'さくら広場のハナに近づいて「○ はなす」を押そう！' },
+      { n: 2, title: 'CH2: HALLO PCで6教科クイズ挑戦', desc: '教室5-Aの青いHALLO PCでクイズに挑戦してクリアしよう！' },
+      { n: 3, title: 'CH3: 乗り物で学園ドライブ！', desc: '自転車・スケボー・バイク・スポーツカーに乗って街を走ろう！' },
+      { n: 4, title: 'CH4: 熱血3Dサッカー対決！', desc: 'サッカーグラウンドでゴールを決めて勝利しよう！' },
+      { n: 5, title: 'CH5: 鎮守の森・神社かくれんぼ', desc: '北東の鎮守の森で隠れた仲間たちを全員見つけ出そう！' },
+      { n: 6, title: 'CH6: 恐怖のお化け屋敷脱出！', desc: '懐中電灯で幽霊をよけながら3つの霊鍵を集めよう！' },
+      { n: 7, title: 'CH7: 体育館で最終ボス・T.Koi戦', desc: '体育館のバトルリングで鉄拳3Dバトルに勝利しよう！' },
+      { n: 8, title: 'CH8: 伝説の告白桜フィナーレ', desc: '夕焼けの伝説の告白桜で待つハナに想いを伝えよう！' }
     ];
 
     const TIME_MODES = [
-      { label: '🌅 朝',   sky: 0x93c5fd, fog: 0xdbeafe, sun: 0xfff7ed, sunI: 1.3,  sunP: [65, 72, 55],  hemiS: 0xe0f2fe, hemiG: 0x65a34e, night: false },
-      { label: '☀️ 昼',   sky: 0x38bdf8, fog: 0xbae6fd, sun: 0xffffff, sunI: 1.5,  sunP: [-25, 95, 35], hemiS: 0xe0f2fe, hemiG: 0x65a34e, night: false },
-      { label: '🌇 夕焼け', sky: 0xfb7185, fog: 0xfda4af, sun: 0xfdba74, sunI: 1.55, sunP: [-80, 22, -45], hemiS: 0xfecdd3, hemiG: 0x5b2146, night: false },
-      { label: '🌌 星空', sky: 0x0f172a, fog: 0x1e1b4b, sun: 0x93c5fd, sunI: 0.6,  sunP: [40, 80, -60], hemiS: 0x312e81, hemiG: 0x1e293b, night: true }
+      { label: '🌅 朝',   sky: 0x93c5fd, fog: 0xdbeafe, sun: 0xfff7ed, sunI: 1.3,  sunP: [85, 92, 65],   hemiS: 0xe0f2fe, hemiG: 0x5c9e48, night: false },
+      { label: '☀️ 昼',   sky: 0x38bdf8, fog: 0xbae6fd, sun: 0xffffff, sunI: 1.5,  sunP: [-35, 115, 45], hemiS: 0xe0f2fe, hemiG: 0x5c9e48, night: false },
+      { label: '🌇 夕焼け', sky: 0xfb7185, fog: 0xfda4af, sun: 0xfdba74, sunI: 1.55, sunP: [-95, 24, -55], hemiS: 0xfecdd3, hemiG: 0x5b2146, night: false },
+      { label: '🌌 星空', sky: 0x090d1f, fog: 0x1e1b4b, sun: 0x93c5fd, sunI: 0.55, sunP: [50, 90, -70],  hemiS: 0x312e81, hemiG: 0x1e293b, night: true }
     ];
 
     // =========================================================================
-    // 2. UNIQUE JAPANESE VOICE ENGINE (31 DISTINCT ja-JP VOICE PROFILES!)
-    //    STRICT RULE: SILENT ON PROXIMITY — ONLY SPEAKS ON ○ BUTTON PRESS!
+    // 2. UNIQUE JAPANESE VOICE ENGINE (STRICTLY SILENT UNTIL ○ IS PRESSED)
     // =========================================================================
     const VoiceManager = {
       jaVoices: [],
@@ -569,7 +632,7 @@
         try { const u = new SpeechSynthesisUtterance(''); u.lang = 'ja-JP'; u.volume = 0; window.speechSynthesis.speak(u); } catch (e) {}
       },
       speak(text, profile, onEnd = null) {
-        if (!('speechSynthesis' in window)) { if (onEnd) setTimeout(onEnd, 120); return; }
+        if (!('speechSynthesis' in window)) { if (onEnd) setTimeout(onEnd, 100); return; }
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
@@ -588,36 +651,36 @@
     const TKOI_VOICE = { vIdx: 1, pitch: 0.62, rate: 0.94 };
 
     // =========================================================================
-    // 3. 9-TRACK ROMANTIC & ACTION ANISONG BGM SYNTHESIZER (WEB AUDIO API)
+    // 3. 9-TRACK ROMANTIC & ACTION ANISONG BGM SYNTHESIZER
     // =========================================================================
     const BGM_TRACKS = [
       { id: 0, name: '🌸 桜色の初恋 (ロマンチック)', bpm: 235, wave: 'triangle', pad: true,  drums: false,
         lead: [523, 659, 784, 988, 880, 784, 659, 587, 659, 784, 880, 1047, 988, 880, 784, 659],
         bass: [175, 175, 196, 196, 165, 165, 220, 220] },
-      { id: 1, name: '🌇 夕暮れの告白 (夕焼けバラード)', bpm: 275, wave: 'sine', pad: true,  drums: false,
+      { id: 1, name: '🌇 夕暮れの告白 (夕焼けバラード)', bpm: 270, wave: 'sine', pad: true,  drums: false,
         lead: [440, 523, 659, 587, 523, 440, 392, 440, 523, 659, 784, 659, 587, 523, 440, 392],
         bass: [110, 131, 147, 131, 110, 98, 131, 147] },
-      { id: 2, name: '🌌 星空の約束 (オルゴール)', bpm: 260, wave: 'sine', pad: true,  drums: false,
+      { id: 2, name: '🌌 星空の約束 (オルゴール)', bpm: 255, wave: 'sine', pad: true,  drums: false,
         lead: [1047, 988, 784, 659, 784, 880, 784, 523, 659, 784, 1047, 1175, 1047, 988, 784, 659],
         bass: [131, 196, 147, 196, 165, 196, 175, 196] },
-      { id: 3, name: '💌 きみと歩く通学路 (恋のアニソン)', bpm: 195, wave: 'triangle', pad: true,  drums: true,
-        lead: [659, 784, 880, 784, 659, 587, 659, 784, 880, 988, 1047, 988, 880, 784, 659, 587],
-        bass: [175, 196, 165, 220, 147, 196, 131, 196] },
-      { id: 4, name: '☕ 放課後のときめき (アコースティック)', bpm: 245, wave: 'triangle', pad: false, drums: false,
-        lead: [523, 659, 784, 659, 587, 698, 880, 698, 659, 784, 988, 784, 587, 659, 523, 392],
-        bass: [131, 165, 147, 175, 165, 196, 147, 131] },
-      { id: 5, name: '🏫 ハロー！学園ライフ (元気ポップ)', bpm: 185, wave: 'triangle', pad: false, drums: true,
-        lead: [523, 659, 784, 1047, 880, 784, 659, 523, 587, 698, 880, 988, 784, 659, 587, 523],
-        bass: [131, 165, 196, 165, 147, 175, 196, 147] },
-      { id: 6, name: '🏃 スカイライン・ダッシュ (疾走)', bpm: 160, wave: 'square', pad: false, drums: true,
-        lead: [659, 659, 784, 880, 1047, 880, 784, 659, 587, 784, 880, 988, 1047, 1175, 1047, 880],
-        bass: [165, 165, 196, 220, 147, 147, 196, 165] },
-      { id: 7, name: '🥊 鉄拳バトル・アリーナ (格闘ロック)', bpm: 148, wave: 'sawtooth', pad: false, drums: true,
-        lead: [330, 330, 392, 440, 494, 440, 392, 330, 294, 330, 392, 440, 523, 494, 440, 392],
-        bass: [82, 82, 98, 110, 82, 82, 123, 110] },
-      { id: 8, name: '🔥 最終ボス・T.Koi降臨 (激アツ)', bpm: 142, wave: 'sawtooth', pad: true,  drums: true,
+      { id: 3, name: '🚗 ドライブ・アドベンチャー', bpm: 175, wave: 'triangle', pad: false, drums: true,
+        lead: [659, 784, 880, 1047, 988, 880, 784, 659, 587, 784, 880, 988, 1047, 1175, 1047, 880],
+        bass: [165, 196, 220, 196, 147, 175, 196, 165] },
+      { id: 4, name: '⚽ サッカー熱血スタジアム', bpm: 162, wave: 'square', pad: false, drums: true,
+        lead: [523, 523, 659, 784, 880, 784, 659, 523, 587, 698, 880, 988, 1047, 988, 880, 784],
+        bass: [131, 165, 196, 220, 147, 175, 196, 131] },
+      { id: 5, name: '🌲 神社ミステリー (かくれんぼ)', bpm: 220, wave: 'sine', pad: true,  drums: true,
+        lead: [440, 494, 523, 659, 587, 523, 494, 440, 392, 440, 523, 587, 659, 587, 523, 440],
+        bass: [110, 110, 131, 131, 98, 98, 110, 110] },
+      { id: 6, name: '👻 お化け屋敷ホラー', bpm: 290, wave: 'sawtooth', pad: true,  drums: false,
+        lead: [220, 233, 220, 196, 185, 196, 220, 247, 233, 220, 185, 175, 165, 175, 185, 165],
+        bass: [55, 58, 55, 52, 55, 58, 62, 55] },
+      { id: 7, name: '🔥 最終ボス・T.Koi戦 (激アツ)', bpm: 145, wave: 'sawtooth', pad: true,  drums: true,
         lead: [440, 440, 523, 587, 659, 587, 523, 494, 440, 523, 659, 784, 880, 784, 659, 587],
-        bass: [110, 110, 131, 147, 110, 110, 165, 147] }
+        bass: [110, 110, 131, 147, 110, 110, 165, 147] },
+      { id: 8, name: '💖 告白フィナーレ (奇跡の調べ)', bpm: 265, wave: 'sine', pad: true,  drums: false,
+        lead: [523, 659, 784, 1047, 988, 880, 784, 659, 784, 880, 1047, 1175, 1319, 1175, 1047, 988],
+        bass: [131, 165, 196, 220, 175, 196, 131, 196] }
     ];
 
     let audioCtx = null, bgmTimer = null, bgmTick = 0;
@@ -644,15 +707,17 @@
       } catch (e) {}
     }
 
-    function sfxJump()     { playTone(350, 0.14, 'sine', 0.12, 740); }
-    function sfxBounce()   { playTone(260, 0.24, 'sine', 0.15, 960); }
+    function sfxJump()     { playTone(350, 0.14, 'sine', 0.11, 740); }
+    function sfxBounce()   { playTone(260, 0.24, 'sine', 0.14, 960); }
     function sfxDash()     { playTone(560, 0.14, 'sawtooth', 0.07, 180); }
     function sfxPickup()   { playTone(660, 0.08, 'sine', 0.12); setTimeout(() => playTone(990, 0.16, 'sine', 0.12), 70); }
     function sfxQuest()    { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.13), i * 95)); }
     function sfxFirework() { playTone(180, 0.32, 'sawtooth', 0.14, 48); setTimeout(() => playTone(880, 0.25, 'sine', 0.08, 440), 90); }
-    function sfxHit()      { playTone(150, 0.18, 'sawtooth', 0.14, 65); }
+    function sfxHit()      { playTone(150, 0.18, 'sawtooth', 0.13, 65); }
     function sfxPunch()    { playTone(210, 0.1, 'square', 0.12, 85); }
     function sfxSpecial()  { playTone(440, 0.28, 'sawtooth', 0.13, 1100); setTimeout(() => playTone(140, 0.25, 'square', 0.14, 55), 80); }
+    function sfxBell()     { playTone(1200, 0.15, 'sine', 0.12); setTimeout(() => playTone(1200, 0.2, 'sine', 0.12), 140); }
+    function sfxHorn()     { playTone(340, 0.22, 'sawtooth', 0.09); playTone(425, 0.22, 'sawtooth', 0.09); }
     function sfxChime() {
       [349.23, 440, 392, 261.63].forEach((f, i) => setTimeout(() => playTone(f, 0.48, 'sine', 0.12), i * 390));
       showToast('♪ キンコンカンコン — ハロー学園チャイム！');
@@ -668,10 +733,10 @@
         if (state.bgmMuted || !state.started) return;
         const li = bgmTick % tr.lead.length;
         const bi = bgmTick % tr.bass.length;
-        playTone(tr.lead[li], tr.pad ? 0.34 : 0.2, tr.wave, idx >= 7 ? 0.028 : 0.038);
-        if (bgmTick % 2 === 0) playTone(tr.bass[bi], 0.28, 'triangle', 0.042);
-        if (tr.pad && bgmTick % 4 === 0) playTone(tr.bass[bi] * 2, 0.65, 'sine', 0.024);
-        if (tr.drums && bgmTick % 4 === 0) playTone(105, 0.07, 'sine', 0.06, 46);
+        playTone(tr.lead[li], tr.pad ? 0.34 : 0.2, tr.wave, idx >= 6 ? 0.026 : 0.036);
+        if (bgmTick % 2 === 0) playTone(tr.bass[bi], 0.28, 'triangle', 0.04);
+        if (tr.pad && bgmTick % 4 === 0) playTone(tr.bass[bi] * 2, 0.65, 'sine', 0.022);
+        if (tr.drums && bgmTick % 4 === 0) playTone(105, 0.07, 'sine', 0.055, 46);
         bgmTick++;
       }, tr.bpm);
     }
@@ -691,37 +756,37 @@
     }
 
     // =========================================================================
-    // 4. 6-SUBJECT SCHOOL QUIZ BANK (ZERO-FREEZE HALLO PC & SCHOOL QUIZZES)
+    // 4. 6-SUBJECT SCHOOL QUIZ BANK (ZERO-FREEZE HALLO PC)
     // =========================================================================
     const QUIZ_BANK = {
       prog: {
         title: '💻 HALLOプログラミング',
         questions: [
-          { q: 'Pythonで画面に「ハローワールド」と表示する命令はどれ？', opts: ['print("ハローワールド")', 'show("ハローワールド")', 'write("ハローワールド")', 'say("ハローワールド")'], ans: 0, exp: 'Pythonでは print() を使って文字を画面に表示するよ！' },
-          { q: 'プログラムで「もし〜なら」と条件を分けるキーワードは？', opts: ['for', 'if', 'def', 'end'], ans: 1, exp: 'if を使うと条件によって動きを変えられるよ！' },
-          { q: '同じ処理をくり返すループに使うキーワードは？', opts: ['repeat', 'loop', 'for', 'jump'], ans: 2, exp: 'for や while を使ってくり返し処理を書くよ！' },
-          { q: 'データを入れておく「箱」のことをプログラミングで何という？', opts: ['変数（へんすう）', '関数（かんすう）', 'バグ', 'ファイル'], ans: 0, exp: '数や文字を入れておく箱を「変数」というよ！' },
-          { q: 'プログラムの間違いや不具合のことを何と呼ぶ？', opts: ['ウイルス', 'バグ', 'コード', 'リンク'], ans: 1, exp: '間違いを直すことは「デバッグ」というよ！' }
+          { q: 'Pythonで画面に「ハローワールド」と表示する命令はどれ？', opts: ['print("ハローワールド")', 'show("ハローワールド")', 'write("ハローワールド")', 'say("ハローワールド")'], ans: 0, exp: 'Pythonでは print() で文字を画面に表示するよ！' },
+          { q: '条件によって動きを変えるキーワードは？', opts: ['for', 'if', 'def', 'end'], ans: 1, exp: 'if を使って「もし〜なら」と分岐するよ！' },
+          { q: 'くり返し処理（ループ）に使うキーワードは？', opts: ['repeat', 'loop', 'for', 'jump'], ans: 2, exp: 'for や while を使ってくり返し処理を書くよ！' },
+          { q: 'データを入れておく「箱」をプログラミングで何という？', opts: ['変数', '関数', 'バグ', 'ファイル'], ans: 0, exp: '数や文字を入れておく箱を「変数」というよ！' },
+          { q: 'プログラムの間違いや不具合のことを何と呼ぶ？', opts: ['ウイルス', 'バグ', 'コード', 'リンク'], ans: 1, exp: 'バグを直すことを「デバッグ」というよ！' }
         ]
       },
       math: {
         title: '➗ 算数・数学',
         questions: [
           { q: '12 × 8 の答えはいくつ？', opts: ['86', '94', '96', '104'], ans: 2, exp: '10×8=80 と 2×8=16 をたして 96 だよ！' },
-          { q: '三角形の3つの角をすべてたすと何度になる？', opts: ['90度', '180度', '270度', '360度'], ans: 1, exp: 'どんな三角形でも3つの内角の和は180度だよ！' },
-          { q: '1/2 ＋ 1/4 は分数でいくつ？', opts: ['2/6', '3/4', '2/4', '1/6'], ans: 1, exp: '1/2 = 2/4 だから、2/4 + 1/4 = 3/4 だね！' },
-          { q: '1辺が7cmの正方形の面積は何㎠？', opts: ['28㎠', '42㎠', '49㎠', '56㎠'], ans: 2, exp: '正方形の面積は「1辺 × 1辺」なので 7×7 = 49㎠！' },
+          { q: '三角形の3つの角をすべてたすと何度？', opts: ['90度', '180度', '270度', '360度'], ans: 1, exp: 'どんな三角形でも内角の和は180度だよ！' },
+          { q: '1/2 ＋ 1/4 は分数でいくつ？', opts: ['2/6', '3/4', '2/4', '1/6'], ans: 1, exp: '2/4 + 1/4 = 3/4 だね！' },
+          { q: '1辺が7cmの正方形の面積は何㎠？', opts: ['28㎠', '42㎠', '49㎠', '56㎠'], ans: 2, exp: '7 × 7 = 49㎠ だよ！' },
           { q: '1時間は何秒？', opts: ['60秒', '600秒', '3600秒', '6000秒'], ans: 2, exp: '60分 × 60秒 = 3600秒だよ！' }
         ]
       },
       science: {
         title: '🔬 理科',
         questions: [
-          { q: '植物が太陽の光をあびて栄養をつくるはたらきを何という？', opts: ['光合成（こうごうせい）', '呼吸（こきゅう）', '蒸散（じょうさん）', '発酵（はっこう）'], ans: 0, exp: '光合成で酸素もつくってくれるんだよ！' },
-          { q: '水がふっとうして水蒸気になる温度はふつう何度？', opts: ['0℃', '50℃', '80℃', '100℃'], ans: 3, exp: '水は0℃でこおり、100℃でふっとうするよ！' },
-          { q: '太陽のまわりを回る地球などの星を何という？', opts: ['恒星（こうせい）', '惑星（わくせい）', '衛星（えいせい）', '流星（りゅうせい）'], ans: 1, exp: '地球や火星・木星は「惑星」だよ！' },
-          { q: '電気をよく通すものはどれ？', opts: ['ガラス', 'ゴム', '銅（どう）', 'プラスチック'], ans: 2, exp: '銅や鉄などの金属は電気をよく通すよ！' },
-          { q: '人間の体で血液を全身に送り出すポンプの役目をする臓器は？', opts: ['胃', '心臓', '肺', '肝臓'], ans: 1, exp: '心臓がドクンドクンと血液を送り出しているよ！' }
+          { q: '植物が太陽の光で栄養をつくるはたらきは？', opts: ['光合成', '呼吸', '蒸散', '発酵'], ans: 0, exp: '光合成で酸素もつくってくれるよ！' },
+          { q: '水がふっとうして水蒸気になる温度は何度？', opts: ['0℃', '50℃', '80℃', '100℃'], ans: 3, exp: '水は100℃でふっとうするよ！' },
+          { q: '太陽のまわりを回る地球などの星を何という？', opts: ['恒星', '惑星', '衛星', '流星'], ans: 1, exp: '地球や火星・木星は「惑星」だよ！' },
+          { q: '電気をよく通すものはどれ？', opts: ['ガラス', 'ゴム', '銅', 'プラスチック'], ans: 2, exp: '銅や鉄などの金属は電気をよく通すよ！' },
+          { q: '血液を全身に送り出すポンプの役目をする臓器は？', opts: ['胃', '心臓', '肺', '肝臓'], ans: 1, exp: '心臓が血液を送り出しているよ！' }
         ]
       },
       english: {
@@ -729,8 +794,8 @@
         questions: [
           { q: '「おはよう！」を英語で言うと？', opts: ['Good night', 'Good morning', 'Good bye', 'Thank you'], ans: 1, exp: 'Good morning! が「おはよう！」だよ！' },
           { q: '「桜（さくら）」を英語で何という？', opts: ['Cherry blossom', 'Sunflower', 'Rose', 'Tulip'], ans: 0, exp: 'Cherry blossom は桜の花のことだよ！' },
-          { q: '「ありがとう」に返事する「どういたしまして」は？', opts: ['Excuse me', 'See you', 'You\'re welcome', 'I\'m sorry'], ans: 2, exp: 'You\'re welcome! は「どういたしまして」だね！' },
-          { q: '「library」は日本語でどんな場所？', opts: ['体育館', '図書室・図書館', '保健室', '音楽室'], ans: 1, exp: 'library（ライブラリー）は図書館・図書室だよ！' },
+          { q: '「どういたしまして」は英語で？', opts: ['Excuse me', 'See you', 'You\'re welcome', 'I\'m sorry'], ans: 2, exp: 'You\'re welcome! が「どういたしまして」だね！' },
+          { q: '「library」は日本語でどんな場所？', opts: ['体育館', '図書室・図書館', '保健室', '音楽室'], ans: 1, exp: 'library は図書館・図書室だよ！' },
           { q: '「I like music.」の意味は？', opts: ['わたしは音楽が好きです', 'わたしは算数が好きです', 'わたしは走るのが好きです', 'わたしは本を読みます'], ans: 0, exp: 'like は「好き」、music は「音楽」だよ！' }
         ]
       },
@@ -740,17 +805,17 @@
           { q: '「桜吹雪」の正しい読み方は？', opts: ['さくらふぶき', 'さくらゆき', 'おうふぶき', 'さくらあらし'], ans: 0, exp: '桜の花びらが雪のように舞うことを「桜吹雪」というよ！' },
           { q: '「一期一会」の意味として正しいのは？', opts: ['一生に一度の大切な出会い', '毎日ケンカすること', '1年に1回テストがあること', 'いつも同じ道を通ること'], ans: 0, exp: '出会いを大切にする素敵な四字熟語だよ！' },
           { q: '「一生懸命」の「懸」の読み方は？', opts: ['けん', 'しん', 'めい', 'いっ'], ans: 0, exp: '「いっしょうけんめい」と読むよ！' },
-          { q: '「海」「池」「泳」に共通する部首の名前は？', opts: ['きへん', 'さんずい', 'にんべん', 'くさかんむり'], ans: 1, exp: '水に関係する漢字には「さんずい（氵）」がつくよ！' },
-          { q: 'ことわざ「石の上にも〇〇年」の〇〇に入る数字は？', opts: ['一', '三', '五', '十'], ans: 1, exp: '「石の上にも三年」— がまん強く続ければきっと成功するよ！' }
+          { q: '「海」「池」「泳」に共通する部首は？', opts: ['きへん', 'さんずい', 'にんべん', 'くさかんむり'], ans: 1, exp: '水に関係する漢字には「さんずい（氵）」がつくよ！' },
+          { q: 'ことわざ「石の上にも〇〇年」の〇〇は？', opts: ['一', '三', '五', '十'], ans: 1, exp: '「石の上にも三年」だよ！' }
         ]
       }
     };
 
     // =========================================================================
-    // 5. THREE.JS SCENE, ENTERABLE BUILDINGS, ATHLETICS & FIGHTING ARENA
+    // 5. THREE.JS SCENE, PBR TEXTURES, 480x480 WORLD, VEHICLES & EVENTS
     // =========================================================================
-    let scene, camera, renderer, sunLight, hemiLight;
-    let playerRig, dirArrow, soccerBall, bossRig;
+    let scene, camera1, camera2, renderer, sunLight, hemiLight;
+    let dirArrow, soccerBall, bossRig, p1Flashlight, p2Flashlight;
     const enterableBuildings = [];
     const colliders = [];
     const platforms = [];
@@ -759,36 +824,44 @@
     const bouncePads = [];
     const athCheckpoints = [];
     const athStars = [];
-    let athGoalPos = new THREE.Vector3(0, 38, 130);
+    let athGoalPos = new THREE.Vector3(0, 38, 150);
     const interactSpots = [];
     const npcs = [];
+    const vehicles = [];
     const koiFish = [];
-    const starMeshes = [];
     const particles = [];
     const sakuraPetals = [];
     const lampLights = [];
     const fireflies = [];
+    const hauntedGhosts = [];
+    const hauntedKeys = [];
+    const hideSeekTargets = [];
 
-    const cam = { yaw: 0, pitch: 0.34, dist: 11.2, drag: false, lx: 0, ly: 0 };
-    const phys = { pos: new THREE.Vector3(0, 0, 14), vel: new THREE.Vector3(), onGround: true, jumpsLeft: 2, facing: Math.PI };
-    const ballPhys = { pos: new THREE.Vector3(0, 0.6, 66), vel: new THREE.Vector3() };
+    // Two Independent Players (P1 & P2)
+    const players = [
+      { id: 0, name: 'レン', rig: null, pos: new THREE.Vector3(-2, 0, 14), vel: new THREE.Vector3(), onGround: true, jumpsLeft: 2, facing: Math.PI, yaw: 0, pitch: 0.34, dist: 11.5, vehicle: null, dashCd: 0, dashT: 0, speedKmh: 0 },
+      { id: 1, name: 'ハナ', rig: null, pos: new THREE.Vector3(2, 0, 14),  vel: new THREE.Vector3(), onGround: true, jumpsLeft: 2, facing: Math.PI, yaw: 0, pitch: 0.34, dist: 11.5, vehicle: null, dashCd: 0, dashT: 0, speedKmh: 0 }
+    ];
 
+    const ballPhys = { pos: new THREE.Vector3(0, 0.65, 86), vel: new THREE.Vector3() };
     const keys = {};
     const touch = { lx: 0, ly: 0, rx: 0, ry: 0, sprint: false, padVisible: true };
-    const prevGP = {};
+    const prevGP = [{}, {}];
+    const dragCam = { active: false, lx: 0, ly: 0 };
 
-    // Athletics State
-    const ath = { active: false, timer: 0, cp: 1, respawn: new THREE.Vector3(0, 4.5, 42), stars: 0, finished: false };
-
-    // Tekken 3D Fighting State
+    // Event States
+    const ath = { active: false, timer: 0, cp: 1, respawn: new THREE.Vector3(0, 4.5, 62), stars: 0, finished: false };
+    const soccer = { active: false, timer: 90, scoreP1: 0, scoreP2: 0, aiRig: null };
+    const hideSeek = { active: false, timer: 75, found: 0, total: 5 };
+    const haunted = { active: false, keysFound: 0, totalKeys: 3, hp: 3, invuln: 0 };
     const tk = {
-      active: false, oppId: 'tkoi', oppName: 'T.Koi', oppRig: null,
+      active: false, oppId: 'tkoi', oppName: 'T.Koi', oppRig: null, isPvP: false,
       p1Hp: 100, p2Hp: 100, p1Super: 40,
-      p1X: -4.5, p2X: 4.5, p1Y: 0.2, p2Y: 0.2, p1Vy: 0, p2Vy: 0,
-      p1Act: 'idle', p1ActT: 0, p1Combo: 0, p1Guard: false, p1HitDone: false,
+      p1X: -4.2, p2X: 4.2, p1Y: 0.2, p2Y: 0.2, p1Vy: 0, p2Vy: 0,
+      p1Act: 'idle', p1ActT: 0, p1Guard: false, p1HitDone: false,
       p2Act: 'idle', p2ActT: 0, p2AiT: 0.6, p2Guard: false, p2HitDone: false,
       comboCount: 0, comboTimer: 0, koSlow: 0, finished: false,
-      arenaCenter: new THREE.Vector3(-50, 0.2, -34)
+      arenaCenter: new THREE.Vector3(-54, 0.2, -34)
     };
 
     function makeTexture(w, h, fn) {
@@ -804,38 +877,39 @@
         ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = border; ctx.lineWidth = 10; ctx.strokeRect(8, 8, w - 16, h - 16);
         ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = '900 40px "M PLUS Rounded 1c", "Noto Sans JP", sans-serif'; ctx.fillText(l1, w / 2, 56);
+        ctx.font = '900 38px "M PLUS Rounded 1c", "Noto Sans JP", sans-serif'; ctx.fillText(l1, w / 2, 56);
         ctx.font = '800 22px "M PLUS Rounded 1c", sans-serif'; ctx.fillText(l2, w / 2, 114);
       });
     }
 
     function createNameplate(text, color) {
       const t = makeTexture(280, 64, (ctx) => {
-        ctx.fillStyle = 'rgba(20, 27, 54, 0.88)';
+        ctx.fillStyle = 'rgba(16, 23, 48, 0.88)';
         ctx.beginPath(); ctx.roundRect(6, 6, 268, 52, 26); ctx.fill();
         ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '900 22px "M PLUS Rounded 1c", sans-serif';
+        ctx.fillStyle = '#fff'; ctx.font = '900 21px "M PLUS Rounded 1c", sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(text, 140, 32);
       });
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
-      s.scale.set(2.65, 0.62, 1);
+      s.scale.set(2.6, 0.6, 1);
       return s;
     }
 
+    // Realistic Articulated 3D Anime Human Character Builder
     function buildAnimeCharacter(cfg) {
       const root = new THREE.Group();
       const bodyPivot = new THREE.Group();
       root.add(bodyPivot);
       root.scale.setScalar(cfg.scale || 1.0);
 
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe4cc, roughness: 0.5 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: cfg.hairColor, roughness: 0.5 });
-      const topMat = new THREE.MeshStandardMaterial({ color: cfg.topColor, roughness: 0.55 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe4cc, roughness: 0.48 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: cfg.hairColor, roughness: 0.45 });
+      const topMat = new THREE.MeshStandardMaterial({ color: cfg.topColor, roughness: 0.52 });
       const shirtMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: cfg.accentColor, roughness: 0.4 });
-      const bottomMat = new THREE.MeshStandardMaterial({ color: cfg.bottomColor, roughness: 0.6 });
-      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: cfg.accentColor, roughness: 0.38 });
+      const bottomMat = new THREE.MeshStandardMaterial({ color: cfg.bottomColor, roughness: 0.58 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45 });
 
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.7, 0.34), topMat);
       torso.position.y = 1.18; torso.castShadow = true; bodyPivot.add(torso);
@@ -929,8 +1003,25 @@
       return { root, bodyPivot, headGroup, leftArm: makeArm(-1), rightArm: makeArm(1), leftLeg: makeLeg(-1), rightLeg: makeLeg(1) };
     }
 
-    function animateRig(rig, speedNorm, t, isAir, isDash) {
+    function animateRig(rig, speedNorm, t, isAir, isDash, vehicleType = null) {
       rig.bodyPivot.rotation.set(0, 0, 0);
+      rig.bodyPivot.position.y = 0;
+      if (vehicleType === 'car' || vehicleType === 'bike' || vehicleType === 'bicycle') {
+        rig.bodyPivot.position.y = vehicleType === 'car' ? -0.35 : 0.15;
+        rig.leftLeg.rotation.x = -1.1; rig.rightLeg.rotation.x = -1.1;
+        rig.leftArm.rotation.x = -1.0; rig.rightArm.rotation.x = -1.0;
+        if (vehicleType === 'bicycle' && speedNorm > 0.1) {
+          rig.leftLeg.rotation.x = -0.8 + Math.sin(t * 14) * 0.45;
+          rig.rightLeg.rotation.x = -0.8 - Math.sin(t * 14) * 0.45;
+        }
+        return;
+      }
+      if (vehicleType === 'skateboard') {
+        rig.bodyPivot.position.y = 0.22;
+        rig.bodyPivot.rotation.y = 0.65;
+        rig.leftArm.rotation.z = 0.4; rig.rightArm.rotation.z = -0.4;
+        return;
+      }
       if (isDash) { rig.bodyPivot.rotation.x = 0.4; rig.leftArm.rotation.x = 1.0; rig.rightArm.rotation.x = 1.0; return; }
       rig.bodyPivot.rotation.x = speedNorm * 0.15;
       if (isAir) {
@@ -951,35 +1042,59 @@
       rig.bodyPivot.rotation.set(0, 0, 0);
       rig.leftArm.rotation.set(0, 0, 0); rig.rightArm.rotation.set(0, 0, 0);
       rig.leftLeg.rotation.set(0, 0, 0); rig.rightLeg.rotation.set(0, 0, 0);
+      if (isGuard) { rig.leftArm.rotation.x = -1.35; rig.rightArm.rotation.x = -1.35; rig.bodyPivot.rotation.x = -0.15; return; }
+      if (act === 'punch') { const p = Math.sin((1 - actT / 0.28) * Math.PI); rig.rightArm.rotation.x = -1.65 * p; rig.bodyPivot.rotation.y = -0.45 * p; }
+      else if (act === 'kick') { const p = Math.sin((1 - actT / 0.36) * Math.PI); rig.rightLeg.rotation.x = -1.7 * p; rig.bodyPivot.rotation.y = 0.85 * p; rig.bodyPivot.rotation.x = -0.25 * p; }
+      else if (act === 'special') { const p = Math.sin((1 - actT / 0.5) * Math.PI); rig.leftArm.rotation.x = -2.4 * p; rig.rightArm.rotation.x = -2.4 * p; rig.bodyPivot.position.y = 0.55 * p; rig.bodyPivot.rotation.y = p * Math.PI * 2; }
+      else if (act === 'hurt') { rig.bodyPivot.rotation.x = -0.5; rig.leftArm.rotation.x = -0.8; rig.rightArm.rotation.x = -0.8; }
+      else { rig.bodyPivot.position.y = Math.abs(Math.sin(t * 7)) * 0.07; rig.leftArm.rotation.x = -0.95 + Math.sin(t * 7) * 0.1; rig.rightArm.rotation.x = -1.15 - Math.sin(t * 7) * 0.1; }
+    }
 
-      if (isGuard) {
-        rig.leftArm.rotation.x = -1.35; rig.rightArm.rotation.x = -1.35;
-        rig.bodyPivot.rotation.x = -0.15;
-        return;
+    // =========================================================================
+    // 6. RIDEABLE 3D VEHICLES BUILDER (BICYCLE, SKATEBOARD, MOTORBIKE, CAR)
+    // =========================================================================
+    function createVehicle(type, x, z, color) {
+      const g = new THREE.Group();
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+      const bodyMat = new THREE.MeshStandardMaterial({ color, metalness: 0.45, roughness: 0.3 });
+      let maxSpeed = 20, label = '🚲 自転車', jumpBoost = 1.0;
+
+      if (type === 'bicycle') {
+        maxSpeed = 22; label = '🚲 自転車';
+        const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.07, 8, 18), wheelMat); w1.position.set(0, 0.48, 0.75); w1.rotation.y = Math.PI / 2; g.add(w1);
+        const w2 = w1.clone(); w2.position.z = -0.75; g.add(w2);
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 1.45), bodyMat); frame.position.set(0, 0.85, 0); g.add(frame);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.08), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 })); bar.position.set(0, 1.25, 0.65); g.add(bar);
+      } else if (type === 'skateboard') {
+        maxSpeed = 24; label = '🛹 スケートボード'; jumpBoost = 1.38;
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 1.35), bodyMat); deck.position.y = 0.2; g.add(deck);
+        [[-0.18, 0.42], [0.18, 0.42], [-0.18, -0.42], [0.18, -0.42]].forEach(([wx, wz]) => {
+          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 10), wheelMat); wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.1, wz); g.add(wh);
+        });
+      } else if (type === 'bike') {
+        maxSpeed = 34; label = '🏍️ バイク';
+        const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.22, 16), wheelMat); w1.rotation.z = Math.PI / 2; w1.position.set(0, 0.46, 0.9); g.add(w1);
+        const w2 = w1.clone(); w2.position.z = -0.9; g.add(w2);
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.6, 1.8), bodyMat); chassis.position.set(0, 0.82, 0); chassis.castShadow = true; g.add(chassis);
+        const light = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a })); light.position.set(0, 1.05, 0.95); g.add(light);
+      } else if (type === 'car') {
+        maxSpeed = 42; label = '🚗 スポーツカー';
+        const lower = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.68, 4.2), bodyMat); lower.position.set(0, 0.72, 0); lower.castShadow = true; g.add(lower);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.58, 2.0), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.6 })); cabin.position.set(0, 1.3, -0.2); g.add(cabin);
+        [[-1.05, 1.3], [1.05, 1.3], [-1.05, -1.3], [1.05, -1.3]].forEach(([wx, wz]) => {
+          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.28, 16), wheelMat); wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.42, wz); g.add(wh);
+        });
+        [-0.7, 0.7].forEach(hx => {
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.16, 0.1), new THREE.MeshBasicMaterial({ color: 0xfef08a })); hl.position.set(hx, 0.78, 2.12); g.add(hl);
+        });
       }
-      if (act === 'punch') {
-        const p = Math.sin((1 - actT / 0.28) * Math.PI);
-        rig.rightArm.rotation.x = -1.65 * p;
-        rig.bodyPivot.rotation.y = -0.45 * p;
-      } else if (act === 'kick') {
-        const p = Math.sin((1 - actT / 0.36) * Math.PI);
-        rig.rightLeg.rotation.x = -1.7 * p;
-        rig.bodyPivot.rotation.y = 0.85 * p;
-        rig.bodyPivot.rotation.x = -0.25 * p;
-      } else if (act === 'special') {
-        const p = Math.sin((1 - actT / 0.5) * Math.PI);
-        rig.leftArm.rotation.x = -2.4 * p; rig.rightArm.rotation.x = -2.4 * p;
-        rig.bodyPivot.position.y = 0.55 * p;
-        rig.bodyPivot.rotation.y = p * Math.PI * 2;
-      } else if (act === 'hurt') {
-        rig.bodyPivot.rotation.x = -0.5;
-        rig.leftArm.rotation.x = -0.8; rig.rightArm.rotation.x = -0.8;
-      } else {
-        // Fighting stance bounce
-        rig.bodyPivot.position.y = Math.abs(Math.sin(t * 7)) * 0.07;
-        rig.leftArm.rotation.x = -0.95 + Math.sin(t * 7) * 0.1;
-        rig.rightArm.rotation.x = -1.15 - Math.sin(t * 7) * 0.1;
-      }
+
+      const tag = createNameplate(label, '#38bdf8');
+      tag.position.set(0, 2.1, 0);
+      g.add(tag);
+      g.position.set(x, 0, z);
+      scene.add(g);
+      vehicles.push({ type, label, maxSpeed, jumpBoost, mesh: g, pos: g.position, facing: 0, rider: null });
     }
 
     function addWall(cx, cy, cz, w, h, d, mat, collide = true) {
@@ -996,12 +1111,12 @@
       return p;
     }
 
-    function buildEnterableBuilding({ name, cx, cz, w, d, h, wallColor, floorColor, roofColor, signL1, signL2, signBg, glass = false }) {
-      const wallMat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: glass ? 0.18 : 0.75, transparent: glass, opacity: glass ? 0.4 : 1.0 });
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), new THREE.MeshStandardMaterial({ color: floorColor, roughness: 0.7 }));
+    function buildEnterableBuilding({ name, cx, cz, w, d, h, wallColor, floorColor, roofColor, signL1, signL2, signBg, glass = false, dark = false }) {
+      const wallMat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: glass ? 0.18 : 0.75, transparent: glass, opacity: glass ? 0.42 : 1.0 });
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), new THREE.MeshStandardMaterial({ color: floorColor, roughness: 0.75 }));
       floor.position.set(cx, 0.1, cz); floor.receiveShadow = true; scene.add(floor);
 
-      const t = 0.6, doorW = 6.2, sideW = (w - doorW) / 2;
+      const t = 0.6, doorW = 6.4, sideW = (w - doorW) / 2;
       addWall(cx, h / 2, cz - d / 2, w, h, t, wallMat);
       addWall(cx - w / 2, h / 2, cz, t, h, d, wallMat);
       addWall(cx + w / 2, h / 2, cz, t, h, d, wallMat);
@@ -1013,10 +1128,10 @@
       roofMesh.position.set(cx, h + 0.3, cz); roofMesh.castShadow = true; scene.add(roofMesh);
 
       if (signL1) {
-        const sign = new THREE.Mesh(new THREE.BoxGeometry(Math.min(w - 2, 10.5), 1.9, 0.25), new THREE.MeshStandardMaterial({ map: createSignTex(signL1, signL2, signBg, '#ffffff', '#fde68a') }));
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(Math.min(w - 2, 11), 1.9, 0.25), new THREE.MeshStandardMaterial({ map: createSignTex(signL1, signL2, signBg, '#ffffff', '#fde68a') }));
         sign.position.set(cx, h - 0.8, cz + d / 2 + 0.45); scene.add(sign);
       }
-      enterableBuildings.push({ name, minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2, roofMesh });
+      enterableBuildings.push({ name, minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2, roofMesh, dark });
     }
 
     function addSakuraTree(x, z, scale = 1.0, glowing = false) {
@@ -1030,62 +1145,53 @@
       colliders.push({ minX: x - 0.6 * scale, maxX: x + 0.6 * scale, minZ: z - 0.6 * scale, maxZ: z + 0.6 * scale, maxY: 16 });
     }
 
+    function addPineTree(x, z, scale = 1.2) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * scale, 0.42 * scale, 3.0 * scale, 7), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+      trunk.position.y = 1.5 * scale; g.add(trunk);
+      const fol = new THREE.Mesh(new THREE.ConeGeometry(2.2 * scale, 5.5 * scale, 7), new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 }));
+      fol.position.y = 4.8 * scale; fol.castShadow = true; g.add(fol);
+      g.position.set(x, 0, z); scene.add(g);
+      colliders.push({ minX: x - 0.55 * scale, maxX: x + 0.55 * scale, minZ: z - 0.55 * scale, maxZ: z + 0.55 * scale, maxY: 16 });
+    }
+
     function addActivityStation(id, label, x, y, z, color) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.11, 8, 22), new THREE.MeshBasicMaterial({ color }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.12, 8, 22), new THREE.MeshBasicMaterial({ color }));
       ring.rotation.x = Math.PI / 2; ring.position.set(x, y + 0.24, z); scene.add(ring);
       interactSpots.push({ id, label, pos: new THREE.Vector3(x, y, z), ring });
     }
 
     function buildAthleticsCourse() {
-      // 16 Colorful Sky Platforms above Sports Field (z = 42 .. 130, y = 4 .. 38)
-      addPlatform(0, 42, 7, 7, 4.0, 0x34d399, 0.7); // Start CP1
-      athCheckpoints.push({ n: 1, pos: new THREE.Vector3(0, 4.5, 42) });
-
-      addPlatform(0, 50, 4.5, 4.5, 6.0, 0x38bdf8, 0.6);
-      addPlatform(5, 57, 4.5, 4.5, 8.0, 0xf472b6, 0.6);
-
-      // Moving Horizontal Platform 1
-      const mp1 = addPlatform(0, 65, 5, 4, 10.0, 0xfacc15, 0.6);
+      addPlatform(0, 62, 7, 7, 4.0, 0x34d399, 0.7);
+      athCheckpoints.push({ n: 1, pos: new THREE.Vector3(0, 4.5, 62) });
+      addPlatform(0, 70, 4.5, 4.5, 6.0, 0x38bdf8, 0.6);
+      addPlatform(5, 77, 4.5, 4.5, 8.0, 0xf472b6, 0.6);
+      const mp1 = addPlatform(0, 85, 5, 4, 10.0, 0xfacc15, 0.6);
       movingPlatforms.push({ p: mp1, axis: 'x', base: 0, amp: 6.5, speed: 1.4, w: 5, d: 4 });
-
-      // Bounce Pad 1
-      addPlatform(0, 73, 5, 5, 11.0, 0xa855f7, 0.6);
+      addPlatform(0, 93, 5, 5, 11.0, 0xa855f7, 0.6);
       const bp1 = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 0.35, 18), new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.9 }));
-      bp1.position.set(0, 11.2, 73); scene.add(bp1);
-      bouncePads.push({ pos: new THREE.Vector3(0, 11.2, 73), power: 19.5 });
-
-      // CP 2
-      addPlatform(0, 82, 7, 6, 17.5, 0x34d399, 0.7);
-      athCheckpoints.push({ n: 2, pos: new THREE.Vector3(0, 18.0, 82) });
-
-      // Rotating Sweeper Bar Platform
-      addPlatform(0, 91, 7, 7, 19.5, 0xfb923c, 0.6);
+      bp1.position.set(0, 11.2, 93); scene.add(bp1);
+      bouncePads.push({ pos: new THREE.Vector3(0, 11.2, 93), power: 19.5 });
+      addPlatform(0, 102, 7, 6, 17.5, 0x34d399, 0.7);
+      athCheckpoints.push({ n: 2, pos: new THREE.Vector3(0, 18.0, 102) });
+      addPlatform(0, 111, 7, 7, 19.5, 0xfb923c, 0.6);
       const swBar = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.45, 0.45), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.6 }));
-      swBar.position.set(0, 20.4, 91); scene.add(swBar);
-      sweepers.push({ mesh: swBar, center: new THREE.Vector3(0, 20.4, 91), speed: 1.9 });
-
-      // Moving Vertical Platform
-      const mp2 = addPlatform(0, 100, 5, 5, 22.0, 0xf472b6, 0.6);
+      swBar.position.set(0, 20.4, 111); scene.add(swBar);
+      sweepers.push({ mesh: swBar, center: new THREE.Vector3(0, 20.4, 111), speed: 1.9 });
+      const mp2 = addPlatform(0, 120, 5, 5, 22.0, 0xf472b6, 0.6);
       movingPlatforms.push({ p: mp2, axis: 'y', base: 22.5, amp: 3.0, speed: 1.6, w: 5, d: 5 });
-
-      // CP 3 + Bounce Pad 2
-      addPlatform(0, 109, 7, 6, 26.5, 0x34d399, 0.7);
-      athCheckpoints.push({ n: 3, pos: new THREE.Vector3(0, 27.0, 109) });
+      addPlatform(0, 129, 7, 6, 26.5, 0x34d399, 0.7);
+      athCheckpoints.push({ n: 3, pos: new THREE.Vector3(0, 27.0, 129) });
       const bp2 = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 0.35, 18), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.9 }));
-      bp2.position.set(0, 26.7, 109); scene.add(bp2);
-      bouncePads.push({ pos: new THREE.Vector3(0, 26.7, 109), power: 20.5 });
-
-      addPlatform(-4, 118, 4.5, 4.5, 33.0, 0x38bdf8, 0.6);
-      addPlatform(4, 123, 4.5, 4.5, 35.5, 0xf472b6, 0.6);
-
-      // Golden Cup Goal Platform
-      addPlatform(0, 130, 9, 9, 37.5, 0xfacc15, 0.8);
-      athGoalPos = new THREE.Vector3(0, 38.0, 130);
+      bp2.position.set(0, 26.7, 129); scene.add(bp2);
+      bouncePads.push({ pos: new THREE.Vector3(0, 26.7, 129), power: 20.5 });
+      addPlatform(-4, 138, 4.5, 4.5, 33.0, 0x38bdf8, 0.6);
+      addPlatform(4, 143, 4.5, 4.5, 35.5, 0xf472b6, 0.6);
+      addPlatform(0, 150, 9, 9, 37.5, 0xfacc15, 0.8);
+      athGoalPos = new THREE.Vector3(0, 38.0, 150);
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 0.6, 2.4, 16), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.8, metalness: 0.8, roughness: 0.2 }));
-      cup.position.set(0, 39.2, 130); scene.add(cup);
-
-      // Athletics Sky Stars
-      [[0, 7.5, 50], [5, 9.5, 57], [0, 19.5, 82], [0, 28.5, 109], [-4, 34.5, 118]].forEach(([x, y, z]) => {
+      cup.position.set(0, 39.2, 150); scene.add(cup);
+      [[0, 7.5, 70], [5, 9.5, 77], [0, 19.5, 102], [0, 28.5, 129], [-4, 34.5, 138]].forEach(([x, y, z]) => {
         const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.9 }));
         st.position.set(x, y, z); scene.add(st);
         athStars.push({ mesh: st, got: false });
@@ -1093,205 +1199,249 @@
     }
 
     function buildWorld() {
-      const groundTex = makeTexture(256, 256, (ctx) => {
-        ctx.fillStyle = '#74c356'; ctx.fillRect(0, 0, 256, 256);
-        ctx.fillStyle = '#65b349';
-        for (let i = 0; i < 55; i++) ctx.fillRect(Math.random() * 256, Math.random() * 256, 10, 10);
-      });
-      groundTex.repeat.set(42, 42);
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.92 }));
-      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-
-      const roadMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
-      const nsWalk = new THREE.Mesh(new THREE.BoxGeometry(8, 0.08, 170), roadMat); nsWalk.position.set(0, 0.04, 0); scene.add(nsWalk);
-      const ewWalk = new THREE.Mesh(new THREE.BoxGeometry(190, 0.08, 8), roadMat); ewWalk.position.set(0, 0.04, 6); scene.add(ewWalk);
-      const plaza = new THREE.Mesh(new THREE.CylinderGeometry(14.5, 15, 0.14, 32), new THREE.MeshStandardMaterial({ color: 0xfef2f2 }));
-      plaza.position.set(0, 0.07, 6); scene.add(plaza);
-
-      // Festival Buntings & Flowerbeds
-      const flagColors = [0xf43f5e, 0xfbbf24, 0x38bdf8, 0x4ade80, 0xc084fc, 0xfb923c];
-      for (let i = -8; i <= 8; i++) {
-        const flag = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.75, 3), new THREE.MeshBasicMaterial({ color: flagColors[Math.abs(i) % flagColors.length] }));
-        flag.rotation.x = Math.PI; flag.position.set(i * 2.2, 6.8 - Math.abs(i) * 0.08, -12); scene.add(flag);
-      }
-      [[-14, 18], [14, 18], [-14, -6], [14, -6]].forEach(([fx, fz]) => {
-        const bed = new THREE.Mesh(new THREE.BoxGeometry(6, 0.35, 2.2), new THREE.MeshStandardMaterial({ color: 0x92400e }));
-        bed.position.set(fx, 0.18, fz); scene.add(bed);
-        for (let k = -2; k <= 2; k++) {
-          const fl = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), new THREE.MeshBasicMaterial({ color: flagColors[(k + 6) % flagColors.length] }));
-          fl.position.set(fx + k * 1.1, 0.55, fz); scene.add(fl);
+      // Procedural PBR Grass Ground (480x480)
+      const grassTex = makeTexture(256, 256, (ctx) => {
+        ctx.fillStyle = '#5fb34a'; ctx.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 160; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#52a13e' : '#6dc456';
+          ctx.fillRect(Math.random() * 256, Math.random() * 256, 8, 8);
         }
       });
+      grassTex.repeat.set(64, 64);
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(480, 480), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 }));
+      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+      // Procedural Asphalt Roads with White Lane Markings
+      const roadTex = makeTexture(256, 256, (ctx) => {
+        ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(122, 20, 12, 90); ctx.fillRect(122, 148, 12, 90);
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(8, 0, 8, 256); ctx.fillRect(240, 0, 8, 256);
+      });
+      roadTex.repeat.set(1, 24);
+      const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.78 });
+      const nsRoad = new THREE.Mesh(new THREE.BoxGeometry(11, 0.08, 300), roadMat); nsRoad.position.set(0, 0.04, 10); scene.add(nsRoad);
+      const ewRoadTex = roadTex.clone(); ewRoadTex.needsUpdate = true; ewRoadTex.rotation = Math.PI / 2;
+      const ewRoad = new THREE.Mesh(new THREE.BoxGeometry(300, 0.08, 11), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78 }));
+      ewRoad.position.set(0, 0.04, 24); scene.add(ewRoad);
+
+      const plaza = new THREE.Mesh(new THREE.CylinderGeometry(16, 16.5, 0.14, 32), new THREE.MeshStandardMaterial({ color: 0xfef2f2, roughness: 0.7 }));
+      plaza.position.set(0, 0.07, 6); scene.add(plaza);
 
       // Lampposts
-      [[-12, 16], [12, 16], [-12, -16], [12, -16], [34, 12], [-34, 12]].forEach(([lx, lz]) => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 5.2, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-        pole.position.set(lx, 2.6, lz); scene.add(pole);
+      [[-14, 18], [14, 18], [-14, -18], [14, -18], [45, 18], [-45, 18], [95, 18], [-95, 18]].forEach(([lx, lz]) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 5.4, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+        pole.position.set(lx, 2.7, lz); scene.add(pole);
         const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-        bulb.position.set(lx, 5.3, lz); scene.add(bulb);
-        const pl = new THREE.PointLight(0xfde047, 0, 22); pl.position.set(lx, 5.2, lz); scene.add(pl);
+        bulb.position.set(lx, 5.5, lz); scene.add(bulb);
+        const pl = new THREE.PointLight(0xfde047, 0, 26); pl.position.set(lx, 5.3, lz); scene.add(pl);
         lampLights.push(pl);
       });
 
-      // 5 ENTERABLE 3D BUILDINGS
+      // 1. SCHOOL CLASSROOM 5-A & HALLO PC
       buildEnterableBuilding({ name: '🏫 教室5-A＆HALLOラボ', cx: 0, cz: -34, w: 32, d: 18, h: 7.5, wallColor: 0xfffbeb, floorColor: 0xe6c79c, roofColor: 0xe11d48, signL1: '教室5-A・HALLOラボ', signL2: '6教科＆プログラミングPC', signBg: '#db2777' });
-      const board = new THREE.Mesh(new THREE.BoxGeometry(8, 2.6, 0.2), new THREE.MeshStandardMaterial({ color: 0x14532d })); board.position.set(-6, 3.2, -42.5); scene.add(board);
       const pcDesk = new THREE.Mesh(new THREE.BoxGeometry(5, 1.1, 1.6), new THREE.MeshStandardMaterial({ color: 0x1e293b })); pcDesk.position.set(8, 0.55, -40); scene.add(pcDesk);
       const pcScreen = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.5, 0.15), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9 })); pcScreen.position.set(8, 1.85, -40.4); scene.add(pcScreen);
-      addActivityStation('hallo_pc', '💻 HALLO PC（6教科クイズ）をひらく！', 8, 0, -38.0, 0x38bdf8);
+      addActivityStation('hallo_pc', '💻 HALLO PC（6教科クイズ）をひらく！', 8, 0, -37.5, 0x38bdf8);
 
-      buildEnterableBuilding({ name: '🥊 体育館（鉄拳＆T.Koiアリーナ）', cx: -50, cz: -34, w: 30, d: 24, h: 9.5, wallColor: 0xf1f5f9, floorColor: 0xf59e0b, roofColor: 0x2563eb, signL1: 'たいいくかん', signL2: '鉄拳3D＆最終ボスT.Koi', signBg: '#1d4ed8' });
-      const arenaRing = new THREE.Mesh(new THREE.RingGeometry(5.5, 6.4, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })); arenaRing.rotation.x = -Math.PI / 2; arenaRing.position.set(-50, 0.25, -34); scene.add(arenaRing);
-      addActivityStation('tekken_ring', '🥊 鉄拳3Dバトルアリーナに挑戦！', -50, 0, -28.5, 0xf43f5e);
+      // 2. GYMNASIUM (TEKKEN 3D & FINAL BOSS T.KOI)
+      buildEnterableBuilding({ name: '🥊 体育館（鉄拳＆T.Koiアリーナ）', cx: -54, cz: -34, w: 30, d: 24, h: 9.5, wallColor: 0xf1f5f9, floorColor: 0xf59e0b, roofColor: 0x2563eb, signL1: 'たいいくかん', signL2: '鉄拳3D＆最終ボスT.Koi', signBg: '#1d4ed8' });
+      const arenaRing = new THREE.Mesh(new THREE.RingGeometry(5.5, 6.4, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })); arenaRing.rotation.x = -Math.PI / 2; arenaRing.position.set(-54, 0.25, -34); scene.add(arenaRing);
+      addActivityStation('tekken_ring', '🥊 鉄拳3Dバトルアリーナに挑戦！', -54, 0, -28.0, 0xf43f5e);
 
-      buildEnterableBuilding({ name: '🎹 音楽＆図書室', cx: 48, cz: -34, w: 26, d: 18, h: 7.5, wallColor: 0xfdf2f8, floorColor: 0x92400e, roofColor: 0x9d174d, signL1: '音楽＆図書室', signL2: 'さくらチャイムピアノ', signBg: '#be185d' });
-      const piano = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.5, 2.2), new THREE.MeshStandardMaterial({ color: 0x0f172a })); piano.position.set(44, 0.75, -39); scene.add(piano);
-      addActivityStation('piano', '🎹 ピアノでロマンチックな曲をひく！', 44, 0, -36.5, 0xf472b6);
+      // 3. MUSIC & LIBRARY HALL
+      buildEnterableBuilding({ name: '🎹 音楽＆図書室', cx: 50, cz: -34, w: 26, d: 18, h: 7.5, wallColor: 0xfdf2f8, floorColor: 0x92400e, roofColor: 0x9d174d, signL1: '音楽＆図書室', signL2: 'さくらチャイムピアノ', signBg: '#be185d' });
+      addActivityStation('piano', '🎹 ピアノでロマンチックな曲をひく！', 46, 0, -36.5, 0xf472b6);
 
-      buildEnterableBuilding({ name: '🥐 カフェテリア＆ベーカリー', cx: -50, cz: 16, w: 22, d: 16, h: 6.5, wallColor: 0xfff7ed, floorColor: 0xfef08a, roofColor: 0xea580c, signL1: 'カフェテリア', signL2: '焼きたてメロンパン', signBg: '#c2410c' });
-      const counter = new THREE.Mesh(new THREE.BoxGeometry(10, 1.3, 1.8), new THREE.MeshStandardMaterial({ color: 0x92400e })); counter.position.set(-50, 0.65, 11); scene.add(counter);
+      // 4. HAUNTED HOUSE (恐怖のお化け屋敷 — WEST ZONE)
+      buildEnterableBuilding({ name: '👻 恐怖のお化け屋敷', cx: -112, cz: -34, w: 34, d: 30, h: 8.5, wallColor: 0x1e1b4b, floorColor: 0x0f172a, roofColor: 0x312e81, signL1: '恐怖のお化け屋敷', signL2: '霊鍵3つを集めて脱出せよ', signBg: '#4c1d95', dark: true });
+      addActivityStation('haunted_start', '👻 お化け屋敷イベントに挑戦！', -112, 0, -16.5, 0xa855f7);
+      // 3 Spirit Keys & 3 Patrolling Ghosts inside Haunted House
+      [[-122, -42], [-102, -42], [-112, -32]].forEach(([kx, kz], i) => {
+        const keyMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.2 }));
+        keyMesh.position.set(kx, 1.5, kz); scene.add(keyMesh);
+        hauntedKeys.push({ mesh: keyMesh, got: false });
+      });
+      [[-120, -34], [-104, -36], [-112, -44]].forEach(([gx, gz], i) => {
+        const gh = new THREE.Mesh(new THREE.ConeGeometry(0.85, 2.2, 12), new THREE.MeshStandardMaterial({ color: 0xe9d5ff, emissive: 0x9333ea, emissiveIntensity: 0.8, transparent: true, opacity: 0.72 }));
+        gh.position.set(gx, 1.4, gz); scene.add(gh);
+        hauntedGhosts.push({ mesh: gh, base: new THREE.Vector3(gx, 1.4, gz), phase: i * 2.1 });
+      });
 
-      buildEnterableBuilding({ name: '🌿 桜ガラス温室', cx: 82, cz: 16, w: 20, d: 18, h: 6.8, wallColor: 0xbae6fd, floorColor: 0x65a30d, roofColor: 0xe0f2fe, signL1: '桜ガラス温室', signL2: '告白の桜のお守り', signBg: '#16a34a', glass: true });
-      addActivityStation('charm_greenhouse', '🌸 桜ガラス温室のお守りを受け取る！', 82, 0, 12, 0xf472b6);
+      // 5. FOREST SHRINE HIDE & SEEK ZONE (鎮守の森・神社 — NORTHEAST ZONE)
+      const shrineTile = new THREE.Mesh(new THREE.BoxGeometry(70, 0.16, 70), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 }));
+      shrineTile.position.set(112, 0.08, -78); scene.add(shrineTile);
+      const toriiMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+      [-48, -60, -72].forEach(tz => {
+        const top = new THREE.Mesh(new THREE.BoxGeometry(8, 0.65, 0.75), toriiMat); top.position.set(112, 5.4, tz); scene.add(top);
+        [-2.7, 2.7].forEach(tx => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 5.4, 8), toriiMat); p.position.set(112 + tx, 2.7, tz); scene.add(p); });
+      });
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2;
+        const rad = 18 + (i % 3) * 9;
+        addPineTree(112 + Math.cos(ang) * rad, -78 + Math.sin(ang) * rad, 1.25);
+      }
+      addActivityStation('hideseek_start', '🌲 鎮守の森・神社かくれんぼ開始！', 112, 0, -42, 0x34d399);
 
-      // Koi Pond
+      // 6. FULL 3D SOCCER STADIUM (SOUTH ZONE)
+      const pitch = new THREE.Mesh(new THREE.PlaneGeometry(36, 52), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 }));
+      pitch.rotation.x = -Math.PI / 2; pitch.position.set(0, 0.09, 86); scene.add(pitch);
+      const goalMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+      [60, 112].forEach(gz => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.3, 0.3), goalMat); bar.position.set(0, 3.6, gz); scene.add(bar);
+        [-4.8, 4.8].forEach(gx => { const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.6, 0.3), goalMat); post.position.set(gx, 1.8, gz); scene.add(post); });
+      });
+      soccerBall = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }));
+      soccerBall.position.copy(ballPhys.pos); soccerBall.castShadow = true; scene.add(soccerBall);
+      addActivityStation('soccer_start', '⚽ 熱血3Dサッカー試合開始！', -20, 0, 86, 0x4ade80);
+      addActivityStation('athletics_gate', '🏃‍♂️ スカイライン・アスレチックに挑戦！', 20, 0, 62, 0x38bdf8);
+
+      // 7. KOI POND & LEGENDARY CONFESSION SAKURA TREE
       const pond = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 0.16, 28), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, metalness: 0.35 }));
-      pond.position.set(48, 0.08, 18); scene.add(pond);
-      addPlatform(48, 18, 24, 3.6, 0.85, 0x92400e, 0.35);
-      for (let i = 0; i < 7; i++) {
+      pond.position.set(52, 0.08, 18); scene.add(pond);
+      for (let i = 0; i < 6; i++) {
         const fish = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 6), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf97316 : 0xffffff }));
         fish.rotation.z = Math.PI / 2; scene.add(fish);
-        koiFish.push({ mesh: fish, ang: (i / 7) * Math.PI * 2, rad: 4.2 + (i % 3) * 2.2, speed: 0.75 + (i % 2) * 0.3 });
+        koiFish.push({ mesh: fish, ang: (i / 6) * Math.PI * 2, rad: 4.5 + (i % 3) * 2.0, speed: 0.75 + (i % 2) * 0.3 });
       }
+      addSakuraTree(0, -92, 3.1, true);
+      const mound = new THREE.Mesh(new THREE.CylinderGeometry(13, 15, 0.5, 28), new THREE.MeshStandardMaterial({ color: 0xfbcfe8 }));
+      mound.position.set(0, 0.25, -92); scene.add(mound);
+      [[-24, 0], [24, 0], [-24, -18], [24, -18], [34, 34], [-34, 34]].forEach(([x, z]) => addSakuraTree(x, z, 1.1));
 
-      // Track, Soccer Field & Athletics Start Gate
-      const trackOuter = new THREE.Mesh(new THREE.RingGeometry(18, 25, 40), new THREE.MeshStandardMaterial({ color: 0xea580c, side: THREE.DoubleSide }));
-      trackOuter.rotation.x = -Math.PI / 2; trackOuter.position.set(0, 0.08, 66); scene.add(trackOuter);
-      const pitch = new THREE.Mesh(new THREE.PlaneGeometry(24, 34), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-      pitch.rotation.x = -Math.PI / 2; pitch.position.set(0, 0.09, 66); scene.add(pitch);
-      soccerBall = new THREE.Mesh(new THREE.SphereGeometry(0.58, 14, 14), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-      soccerBall.position.copy(ballPhys.pos); soccerBall.castShadow = true; scene.add(soccerBall);
-      addActivityStation('athletics_gate', '🏃‍♂️ スカイライン・アスレチックに挑戦！', 0, 0, 38, 0x34d399);
-
-      // Shrine Hill
-      addPlatform(88, -74, 24, 24, 7.0, 0x4d7c0f, 7.0);
-      for (let i = 0; i < 7; i++) addPlatform(88, -48 - i * 2.1, 6, 2.4, (i + 1) * 1.0, 0xe7e5e4, 1.0);
-      const toriiMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
-      [-50, -58].forEach((tz, idx) => {
-        const top = new THREE.Mesh(new THREE.BoxGeometry(7, 0.55, 0.65), toriiMat); top.position.set(88, idx * 3 + 5, tz); scene.add(top);
-        [-2.3, 2.3].forEach(tx => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 5, 8), toriiMat); p.position.set(88 + tx, idx * 3 + 2.5, tz); scene.add(p); });
-      });
-      addActivityStation('charm_shrine', '🔔 神社の鐘を鳴らしてお守りを受け取る！', 88, 7.0, -74.5, 0xfacc15);
-
-      // Legendary Confession Sakura Tree
-      addSakuraTree(0, -84, 2.9, true);
-      const mound = new THREE.Mesh(new THREE.CylinderGeometry(12, 14, 0.5, 28), new THREE.MeshStandardMaterial({ color: 0xfbcfe8 }));
-      mound.position.set(0, 0.25, -84); scene.add(mound);
-
-      [[-22, 0], [22, 0], [-22, -18], [22, -18], [32, 26], [64, 30], [-30, 34]].forEach(([x, z]) => addSakuraTree(x, z, 1.05));
+      // 8. RIDEABLE VEHICLES PARKED AROUND CAMPUS & ROADS
+      createVehicle('bicycle',    -12, 18, 0x38bdf8);
+      createVehicle('skateboard',  12, 18, 0xf472b6);
+      createVehicle('bike',       -16, 28, 0xef4444);
+      createVehicle('car',         18, 28, 0xfacc15);
+      createVehicle('car',        -30, 24, 0x3b82f6);
+      createVehicle('bike',        36, 24, 0x22c55e);
 
       buildAthleticsCourse();
 
-      // 10 Campus Stars
-      [[10, 1.5, 24], [-10, 1.5, 24], [32, 1.5, 6], [-32, 1.5, 6], [0, 1.5, -18], [48, 2.2, 18], [0, 1.5, 66], [-50, 1.5, 16], [82, 1.5, 16], [88, 8.5, -74]].forEach(([sx, sy, sz]) => {
-        const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.8 }));
-        st.position.set(sx, sy, sz); scene.add(st);
-        starMeshes.push({ mesh: st, got: false });
-      });
-
+      // Sakura Petals & Night Fireflies
       const petalMat = new THREE.MeshBasicMaterial({ color: 0xffc4dc, side: THREE.DoubleSide });
       for (let i = 0; i < 110; i++) {
         const p = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.18), petalMat);
-        p.position.set((Math.random() - 0.5) * 190, 2 + Math.random() * 18, (Math.random() - 0.5) * 190);
+        p.position.set((Math.random() - 0.5) * 220, 2 + Math.random() * 18, (Math.random() - 0.5) * 220);
         scene.add(p); sakuraPetals.push({ mesh: p, vx: 0.75 + Math.random() * 0.6, vy: -0.7 - Math.random() * 0.5 });
       }
       const ffMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       for (let i = 0; i < 45; i++) {
         const f = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), ffMat);
-        f.position.set((Math.random() - 0.5) * 150, 1.5 + Math.random() * 6, (Math.random() - 0.5) * 150);
+        f.position.set((Math.random() - 0.5) * 180, 1.5 + Math.random() * 6, (Math.random() - 0.5) * 180);
         f.visible = false; scene.add(f); fireflies.push({ mesh: f, baseY: f.position.y, phase: Math.random() * 6 });
       }
 
-      dirArrow = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.9, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.85 }));
+      dirArrow = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.95, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.85 }));
       dirArrow.rotation.x = Math.PI / 2; scene.add(dirArrow);
     }
 
     // =========================================================================
-    // 6. ALL 31 ARTICULATED 3D CHARACTERS WITH UNIQUE JAPANESE VOICES
+    // 7. ALL 31 ARTICULATED 3D CHARACTERS WITH UNIQUE JAPANESE VOICES
     // =========================================================================
-    function buildCharacters() {
-      playerRig = buildAnimeCharacter({ hairColor: 0x1e293b, topColor: 0x1e3a8a, accentColor: 0xe11d48, bottomColor: 0x334155, eyeColor: 0x0ea5e9, hairStyle: 'hero', isSkirt: false, scarf: true });
-      playerRig.root.position.copy(phys.pos); scene.add(playerRig.root);
+    const CHAR_PRESETS = {
+      ren:    { name: 'レン',   hairColor: 0x1e293b, topColor: 0x1e3a8a, accentColor: 0xe11d48, bottomColor: 0x334155, eyeColor: 0x0ea5e9, hairStyle: 'hero', isSkirt: false, scarf: true },
+      hana:   { name: 'ハナ',   hairColor: 0x9d4e5d, topColor: 0xffffff, accentColor: 0xf472b6, bottomColor: 0x334155, eyeColor: 0xf472b6, hairStyle: 'heroine', isSkirt: true, isSailor: true, cute: true },
+      tkoi:   { name: 'T.Koi',  hairColor: 0x0f172a, topColor: 0x111827, accentColor: 0xfacc15, bottomColor: 0x1e293b, hairStyle: 'hero', sunglasses: true, scale: 1.15 },
+      hanami: { name: 'ハナミ', hairColor: 0xbe185d, topColor: 0xffffff, accentColor: 0xf9a8d4, bottomColor: 0x334155, eyeColor: 0xf9a8d4, hairStyle: 'twintails', isSkirt: true, isSailor: true, cute: true },
+      ao:     { name: 'アオ',   hairColor: 0x1d4ed8, topColor: 0x1e3a8a, accentColor: 0x60a5fa, bottomColor: 0x1e293b, eyeColor: 0x60a5fa, hairStyle: 'hero', isSkirt: false },
+      fumio:  { name: 'フミオ', hairColor: 0x1e3a8a, topColor: 0x1e3a8a, accentColor: 0x60a5fa, bottomColor: 0x1e293b, eyeColor: 0x60a5fa, hairStyle: 'hero', isSkirt: false },
+      yayoi:  { name: 'ヤヨイ', hairColor: 0x2563eb, topColor: 0x1e3a8a, accentColor: 0x60a5fa, bottomColor: 0x1e293b, eyeColor: 0x60a5fa, hairStyle: 'hero', isSkirt: false },
+      yuika:  { name: 'ユイカ', hairColor: 0x4f46e5, topColor: 0xffffff, accentColor: 0x38bdf8, bottomColor: 0x334155, eyeColor: 0x38bdf8, hairStyle: 'bob', isSkirt: true, isSailor: true, cute: true },
+      haruto: { name: 'ハルト', hairColor: 0x312e81, topColor: 0x1e3a8a, accentColor: 0x818cf8, bottomColor: 0x1e293b, eyeColor: 0x818cf8, hairStyle: 'hero', isSkirt: false }
+    };
 
+    function spawnPlayers() {
+      players.forEach(p => { if (p.rig) scene.remove(p.rig.root); });
+      const c1 = CHAR_PRESETS[state.p1Char] || CHAR_PRESETS.ren;
+      const c2 = CHAR_PRESETS[state.p2Char] || CHAR_PRESETS.hana;
+      players[0].name = c1.name;
+      players[0].rig = buildAnimeCharacter(c1);
+      players[0].rig.root.position.copy(players[0].pos);
+      scene.add(players[0].rig.root);
+      p1Flashlight = new THREE.SpotLight(0xfffbeb, 0, 32, Math.PI / 5, 0.5);
+      p1Flashlight.position.set(0, 1.5, 0.2);
+      players[0].rig.root.add(p1Flashlight);
+      players[0].rig.root.add(p1Flashlight.target);
+      p1Flashlight.target.position.set(0, 1.2, 8);
+
+      players[1].name = c2.name;
+      players[1].rig = buildAnimeCharacter(c2);
+      players[1].rig.root.position.copy(players[1].pos);
+      players[1].rig.root.visible = state.is2P;
+      scene.add(players[1].rig.root);
+      p2Flashlight = new THREE.SpotLight(0xfffbeb, 0, 32, Math.PI / 5, 0.5);
+      p2Flashlight.position.set(0, 1.5, 0.2);
+      players[1].rig.root.add(p2Flashlight);
+      players[1].rig.root.add(p2Flashlight.target);
+      p2Flashlight.target.position.set(0, 1.2, 8);
+
+      document.getElementById('p1-hud-name').textContent = players[0].name;
+      document.getElementById('p2-hud-name').textContent = players[1].name;
+    }
+
+    function buildNPCs() {
       bossRig = buildAnimeCharacter({ hairColor: 0x0f172a, topColor: 0x111827, accentColor: 0xfacc15, bottomColor: 0x1e293b, hairStyle: 'hero', sunglasses: true, scale: 1.25 });
-      bossRig.root.position.set(-50, 0.2, -34);
+      bossRig.root.position.set(-54, 0.2, -34);
       const bossPlate = createNameplate('👑 最終ボス：T.Koi', '#facc15'); bossPlate.position.set(0, 2.6, 0); bossRig.root.add(bossPlate);
       scene.add(bossRig.root);
 
       const roster = [
-        { id: 'hana',    name: 'ハナ',          g: 'girl',  role: 'ヒロイン',        x: -2,  y: 0, z: 0,   c: '#f472b6', h: 0x9d4e5d, hs: 'heroine',   p: 1.48, r: 1.05, line: 'レンくん！今日も一緒に最高の思い出をつくろうね！' },
-        { id: 'hanami',  name: 'ハナミ',        g: 'girl',  role: 'さくら広場',      x: 10,  y: 0, z: 4,   c: '#f9a8d4', h: 0xbe185d, hs: 'twintails', p: 1.38, r: 1.08, line: 'レンくん、鉄拳バトルアリーナでわたしとも手合わせしようよ！' },
-        { id: 'yuika',   name: 'ユイカ',        g: 'girl',  role: '庭園ガイド',      x: 34,  y: 0, z: 14,  c: '#38bdf8', h: 0x4f46e5, hs: 'bob',       p: 1.24, r: 1.02, line: 'ボタニカル庭園の鯉、キラキラしててキレイでしょ？' },
-        { id: 'anne',    name: 'アンネ',        g: 'girl',  role: 'カフェ看板娘',    x: -46, y: 0, z: 18,  c: '#fbbf24', h: 0xb45309, hs: 'twintails', p: 1.54, r: 1.12, line: 'いらっしゃいレンくん！焼きたてのメロンパン食べていってね！' },
-        { id: 'sara',    name: 'サラ',          g: 'girl',  role: '音楽部',          x: 46,  y: 0, z: -32, c: '#c084fc', h: 0x6b21a8, hs: 'heroine',   p: 1.32, r: 0.96, line: '右上のBGM切替でロマンチックなアニソンを9曲ぜんぶ聴けるよ！' },
-        { id: 'himari',  name: 'ヒマリ',        g: 'girl',  role: '園芸部',          x: 78,  y: 0, z: 20,  c: '#4ade80', h: 0xd97706, hs: 'heroine',   p: 1.44, r: 1.10, line: '桜ガラス温室の奥に「告白の桜のお守り」があるよ！' },
-        { id: 'honoka',  name: 'ホノカ',        g: 'girl',  role: '図書委員',        x: 54,  y: 0, z: -32, c: '#fb7185', h: 0x881337, hs: 'bob',       p: 1.18, r: 0.93, line: '教室5-AのHALLO PCで6教科クイズに挑戦してみてね！' },
-        { id: 'chika',   name: 'チカ',          g: 'girl',  role: '元気っ子',        x: 24,  y: 0, z: 12,  c: '#f472b6', h: 0xec4899, hs: 'twintails', p: 1.56, r: 1.15, line: 'やっほーレンくん！スカイライン・アスレチック超楽しいよ！' },
-        { id: 'mana',    name: 'マナ',          g: 'girl',  role: 'おしゃれ係',      x: 28,  y: 0, z: 14,  c: '#f9a8d4', h: 0x9d174d, hs: 'bob',       p: 1.28, r: 1.00, line: '夕焼けや星空の学園もとってもロマンチックだよ！' },
-        { id: 'hibiki',  name: 'ヒビキ',        g: 'girl',  role: 'アニソン歌手',    x: 38,  y: 0, z: -30, c: '#22d3ee', h: 0x0e7490, hs: 'heroine',   p: 1.41, r: 1.06, line: '「桜色の初恋」と「夕暮れの告白」、どっちのBGMが好き？' },
-        { id: 'riko',    name: 'リコ.Y',        g: 'girl',  role: '神社の巫女',      x: 84,  y: 7, z: -72, c: '#f87171', h: 0x1e1b4b, hs: 'heroine',   p: 1.21, r: 0.95, line: '神社の鐘を鳴らすと「告白の桜のお守り」が授かるよ！' },
-        { id: 'koyuki',  name: 'コユキ',        g: 'girl',  role: '植物博士',        x: 86,  y: 0, z: 18,  c: '#93c5fd', h: 0x1d4ed8, hs: 'bob',       p: 1.35, r: 0.98, line: '温室の花たちがレンくんとハナちゃんを応援してるよ！' },
-        { id: 'ryoma',   name: 'リョウマ先生',  g: 'adult', role: '5年A組 担任',    x: -4,  y: 0, z: -36, c: '#facc15', h: 0x334155, hs: 'hero',      p: 0.72, r: 0.96, line: 'よく来たなレン！右のHALLO PCでプログラミングや全教科クイズに挑戦だ！' },
-        { id: 'fumio',   name: 'フミオ',        g: 'boy',   role: '学級委員',        x: -10, y: 0, z: -32, c: '#60a5fa', h: 0x1e3a8a, hs: 'hero',      p: 0.96, r: 1.02, line: 'クイズで全問正解をめざそうぜ、レン！' },
-        { id: 'aisei',   name: 'アイセイ',      g: 'boy',   role: 'プログラマー',    x: 4,   y: 0, z: -33, c: '#38bdf8', h: 0x0369a1, hs: 'hero',      p: 1.08, r: 1.12, line: 'HALLO PCのプログラミング問題、おれが作ったんだぜ！' },
-        { id: 'sora',    name: 'ソラ',          g: 'boy',   role: '陸上部キャプテン', x: 16,  y: 0, z: 46,  c: '#38bdf8', h: 0x0284c7, hs: 'hero',      p: 1.12, r: 1.15, line: 'スカイライン・アスレチックの金色カップをめざせ！' },
-        { id: 'yayoi',   name: 'ヤヨイ',        g: 'boy',   role: 'スプリンター',    x: 20,  y: 0, z: 48,  c: '#60a5fa', h: 0x2563eb, hs: 'hero',      p: 1.01, r: 1.08, line: 'バネパッドに乗ると一気に高くジャンプできるぞ！' },
-        { id: 'yuto',    name: 'ユウト',        g: 'boy',   role: 'サッカー部エース', x: -14, y: 0, z: 62,  c: '#4ade80', h: 0x14532d, hs: 'hero',      p: 0.92, r: 1.04, line: '白いサッカーボールに体当たりしてシュートしようぜ！' },
-        { id: 'rintaro', name: 'リンタロウ',    g: 'boy',   role: 'ミッドフィルダー', x: -14, y: 0, z: 68,  c: '#34d399', h: 0x065f46, hs: 'hero',      p: 1.05, r: 0.98, line: 'ナイスシュートを見せてくれよ、レン！' },
-        { id: 'haruto',  name: 'ハルト',        g: 'boy',   role: '親友',            x: 8,   y: 0, z: 10,  c: '#818cf8', h: 0x312e81, hs: 'hero',      p: 0.98, r: 1.06, line: 'レン！今日の主役はお前だ！ハナちゃんに想いを伝えろよ！' },
-        { id: 'rentaro', name: 'レンタロウ',    g: 'boy',   role: '体育館ガード',    x: -36, y: 0, z: -24, c: '#fb923c', h: 0x9a3412, hs: 'hero',      p: 0.90, r: 1.00, line: '体育館の鉄拳リングで最終ボス T.Koi が待っているぞ！' },
-        { id: 'sowa',    name: 'ソワ',          g: 'boy',   role: '鯉マニア',        x: 42,  y: 0, z: 14,  c: '#38bdf8', h: 0x0c4a6e, hs: 'hero',      p: 1.15, r: 0.95, line: '鯉の池を見ていると心が落ち着くよな。' },
-        { id: 'sakito',  name: 'サキト',        g: 'boy',   role: '庭園係',          x: 54,  y: 0, z: 24,  c: '#4ade80', h: 0x166534, hs: 'hero',      p: 0.94, r: 1.05, line: '桜ガラス温室はすぐ東だよ！' },
-        { id: 'joe',     name: 'ジョー',        g: 'boy',   role: 'グルメ通',        x: -54, y: 0, z: 18,  c: '#fbbf24', h: 0x78350f, hs: 'hero',      p: 0.88, r: 0.94, line: 'カフェのメロンパン、最高にうまいぜ！' },
-        { id: 'shoma',   name: 'ショウマ',      g: 'boy',   role: '格闘マニア',      x: -44, y: 0, z: -30, c: '#f97316', h: 0x7c2d12, hs: 'hero',      p: 1.10, r: 1.10, line: '鉄拳バトルは □パンチ3連から △キックにつなぐと大ダメージだ！' },
-        { id: 'tentoku', name: 'テントク',      g: 'boy',   role: '作戦参謀',        x: -56, y: 0, z: -30, c: '#a78bfa', h: 0x4c1d95, hs: 'hero',      p: 0.91, r: 0.97, line: 'ゲージが溜まったら ○ボタンで必殺波動アッパーをぶっ放せ！' },
-        { id: 'ao',      name: 'アオ',          g: 'boy',   role: '美術部',          x: 16,  y: 0, z: -12, c: '#60a5fa', h: 0x1d4ed8, hs: 'hero',      p: 1.14, r: 0.99, line: '夕焼けの伝説の告白桜、絵になるほど美しいよな。' },
-        { id: 'yoshiki', name: 'ヨシキ',        g: 'boy',   role: 'サウンド係',      x: 34,  y: 0, z: -16, c: '#f472b6', h: 0x831843, hs: 'hero',      p: 1.02, r: 1.07, line: '9曲のアニソンBGM、気分に合わせて切り替えて楽しんでくれ！' },
-        { id: 'kyoma',   name: 'キョウマ',      g: 'boy',   role: '桜の守り人',      x: -10, y: 0, z: -72, c: '#fb7185', h: 0x9f1239, hs: 'hero',      p: 0.89, r: 0.95, line: 'ここが伝説の告白桜だ。T.Koiに勝ったらハナちゃんが待ってるぞ！' }
+        { id: 'hana',    name: 'ハナ',         g: 'girl',  role: 'ヒロイン',        x: -2,  y: 0, z: 0,   c: '#f472b6', h: 0x9d4e5d, hs: 'heroine',   p: 1.48, r: 1.05, line: 'レンくん！今日も一緒に最高の思い出をつくろうね！' },
+        { id: 'hanami',  name: 'ハナミ',       g: 'girl',  role: 'さくら広場',      x: 10,  y: 0, z: 4,   c: '#f9a8d4', h: 0xbe185d, hs: 'twintails', p: 1.38, r: 1.08, line: '乗り物に乗って学園をドライブしようよ！' },
+        { id: 'yuika',   name: 'ユイカ',       g: 'girl',  role: '庭園ガイド',      x: 38,  y: 0, z: 14,  c: '#38bdf8', h: 0x4f46e5, hs: 'bob',       p: 1.24, r: 1.02, line: '鯉の池、キラキラしててキレイでしょ？' },
+        { id: 'anne',    name: 'アンネ',       g: 'girl',  role: 'ベーカリー',      x: -36, y: 0, z: 14,  c: '#fbbf24', h: 0xb45309, hs: 'twintails', p: 1.54, r: 1.12, line: '焼きたてメロンパン食べていってね！' },
+        { id: 'sara',    name: 'サラ',         g: 'girl',  role: '音楽部',          x: 48,  y: 0, z: -32, c: '#c084fc', h: 0x6b21a8, hs: 'heroine',   p: 1.32, r: 0.96, line: 'BGM切替でロマンチックな曲を9曲聴けるよ！' },
+        { id: 'himari',  name: 'ヒマリ',       g: 'girl',  role: '園芸部',          x: 68,  y: 0, z: 14,  c: '#4ade80', h: 0xd97706, hs: 'heroine',   p: 1.44, r: 1.10, line: '北東の鎮守の森でかくれんぼイベント開催中だよ！' },
+        { id: 'honoka',  name: 'ホノカ',       g: 'girl',  role: '図書委員',        x: 56,  y: 0, z: -32, c: '#fb7185', h: 0x881337, hs: 'bob',       p: 1.18, r: 0.93, line: '教室5-AのHALLO PCで6教科クイズに挑戦してね！' },
+        { id: 'chika',   name: 'チカ',         g: 'girl',  role: '元気っ子',        x: 24,  y: 0, z: 12,  c: '#f472b6', h: 0xec4899, hs: 'twintails', p: 1.56, r: 1.15, line: '2P分割画面で友達と一緒に遊ぶと超楽しいよ！' },
+        { id: 'mana',    name: 'マナ',         g: 'girl',  role: 'おしゃれ係',      x: 28,  y: 0, z: 14,  c: '#f9a8d4', h: 0x9d174d, hs: 'bob',       p: 1.28, r: 1.00, line: '西の恐怖のお化け屋敷、懐中電灯が光るんだって！' },
+        { id: 'hibiki',  name: 'ヒビキ',       g: 'girl',  role: 'アニソン歌手',    x: 40,  y: 0, z: -30, c: '#22d3ee', h: 0x0e7490, hs: 'heroine',   p: 1.41, r: 1.06, line: '桜色の初恋、わたしのいちばんのお気に入り曲だよ！' },
+        { id: 'riko',    name: 'リコ.Y',       g: 'girl',  role: '神社の巫女',      x: 106, y: 0, z: -42, c: '#f87171', h: 0x1e1b4b, hs: 'heroine',   p: 1.21, r: 0.95, line: '鎮守の森のかくれんぼ、森の奥までよく探してね！' },
+        { id: 'koyuki',  name: 'コユキ',       g: 'girl',  role: '植物博士',        x: 74,  y: 0, z: 18,  c: '#93c5fd', h: 0x1d4ed8, hs: 'bob',       p: 1.35, r: 0.98, line: '夕焼けの告白桜、とってもロマンチックだよ！' },
+        { id: 'ryoma',   name: 'リョウマ先生', g: 'adult', role: '5年A組 担任',    x: -4,  y: 0, z: -36, c: '#facc15', h: 0x334155, hs: 'hero',      p: 0.72, r: 0.96, line: 'よく来たな！右のHALLO PCで6教科クイズに挑戦だ！' },
+        { id: 'fumio',   name: 'フミオ',       g: 'boy',   role: '学級委員',        x: -10, y: 0, z: -32, c: '#60a5fa', h: 0x1e3a8a, hs: 'hero',      p: 0.96, r: 1.02, line: '全問正解をめざそうぜ！' },
+        { id: 'aisei',   name: 'アイセイ',     g: 'boy',   role: 'プログラマー',    x: 4,   y: 0, z: -33, c: '#38bdf8', h: 0x0369a1, hs: 'hero',      p: 1.08, r: 1.12, line: 'HALLO PCのプログラミング問題、解けるかな？' },
+        { id: 'sora',    name: 'ソラ',         g: 'boy',   role: '陸上部',          x: 24,  y: 0, z: 62,  c: '#38bdf8', h: 0x0284c7, hs: 'hero',      p: 1.12, r: 1.15, line: 'スカイライン・アスレチックの金色カップをめざせ！' },
+        { id: 'yayoi',   name: 'ヤヨイ',       g: 'boy',   role: 'スプリンター',    x: 28,  y: 0, z: 64,  c: '#60a5fa', h: 0x2563eb, hs: 'hero',      p: 1.01, r: 1.08, line: 'スポーツカーとバイク、どっちが速いか競争しようぜ！' },
+        { id: 'yuto',    name: 'ユウト',       g: 'boy',   role: 'サッカー部',      x: -24, y: 0, z: 86,  c: '#4ade80', h: 0x14532d, hs: 'hero',      p: 0.92, r: 1.04, line: '熱血3Dサッカーでゴールを決めようぜ！' },
+        { id: 'rintaro', name: 'リンタロウ',   g: 'boy',   role: 'サッカー部',      x: -24, y: 0, z: 92,  c: '#34d399', h: 0x065f46, hs: 'hero',      p: 1.05, r: 0.98, line: 'ボールに近づいて□ボタンで強烈シュートだ！' },
+        { id: 'haruto',  name: 'ハルト',       g: 'boy',   role: '親友',            x: 8,   y: 0, z: 10,  c: '#818cf8', h: 0x312e81, hs: 'hero',      p: 0.98, r: 1.06, line: '今日の主役はお前だ！思いっきり楽しめよ！' },
+        { id: 'rentaro', name: 'レンタロウ',   g: 'boy',   role: '体育館ガード',    x: -40, y: 0, z: -24, c: '#fb923c', h: 0x9a3412, hs: 'hero',      p: 0.90, r: 1.00, line: '体育館のリングで最終ボス T.Koi が待っているぞ！' },
+        { id: 'sowa',    name: 'ソワ',         g: 'boy',   role: '鯉マニア',        x: 46,  y: 0, z: 14,  c: '#38bdf8', h: 0x0c4a6e, hs: 'hero',      p: 1.15, r: 0.95, line: '鯉の池は癒やされるよな。' },
+        { id: 'sakito',  name: 'サキト',       g: 'boy',   role: '庭園係',          x: 58,  y: 0, z: 24,  c: '#4ade80', h: 0x166534, hs: 'hero',      p: 0.94, r: 1.05, line: 'バイクや車で道路をぶっ飛ばすのも最高だぜ！' },
+        { id: 'joe',     name: 'ジョー',       g: 'boy',   role: 'グルメ通',        x: -44, y: 0, z: 18,  c: '#fbbf24', h: 0x78350f, hs: 'hero',      p: 0.88, r: 0.94, line: 'お化け屋敷は西の暗い洋館だぜ。気をつけろよ！' },
+        { id: 'shoma',   name: 'ショウマ',     g: 'boy',   role: '格闘マニア',      x: -48, y: 0, z: -30, c: '#f97316', h: 0x7c2d12, hs: 'hero',      p: 1.10, r: 1.10, line: '鉄拳バトルは□パンチから△キックのコンボが強いぜ！' },
+        { id: 'tentoku', name: 'テントク',     g: 'boy',   role: '作戦参謀',        x: -60, y: 0, z: -30, c: '#a78bfa', h: 0x4c1d95, hs: 'hero',      p: 0.91, r: 0.97, line: 'ゲージが溜まったら○ボタンで必殺波動アッパーだ！' },
+        { id: 'ao',      name: 'アオ',         g: 'boy',   role: '美術部',          x: 16,  y: 0, z: -12, c: '#60a5fa', h: 0x1d4ed8, hs: 'hero',      p: 1.14, r: 0.99, line: '夕焼けの告白桜、最高にキレイだよな。' },
+        { id: 'yoshiki', name: 'ヨシキ',       g: 'boy',   role: 'サウンド係',      x: 34,  y: 0, z: -16, c: '#f472b6', h: 0x831843, hs: 'hero',      p: 1.02, r: 1.07, line: '9曲のアニソンBGM、好きな曲を選んで聴いてくれ！' },
+        { id: 'kyoma',   name: 'キョウマ',     g: 'boy',   role: '桜の守り人',      x: -10, y: 0, z: -80, c: '#fb7185', h: 0x9f1239, hs: 'hero',      p: 0.89, r: 0.95, line: 'ここが伝説の告白桜だ。T.Koiに勝ったらハナが待ってるぞ！' }
       ];
 
       roster.forEach((d, idx) => {
         const isGirl = d.g === 'girl';
         const rig = buildAnimeCharacter({
-          hairColor: d.h,
-          topColor: d.g === 'adult' ? 0x1e293b : (isGirl ? 0xffffff : 0x1e3a8a),
-          accentColor: parseInt(d.c.replace('#', '0x')),
-          bottomColor: isGirl ? 0x334155 : 0x1e293b,
-          eyeColor: parseInt(d.c.replace('#', '0x')),
-          hairStyle: d.hs, isSkirt: isGirl, isSailor: isGirl, cute: isGirl,
+          hairColor: d.h, topColor: d.g === 'adult' ? 0x1e293b : (isGirl ? 0xffffff : 0x1e3a8a),
+          accentColor: parseInt(d.c.replace('#', '0x')), bottomColor: isGirl ? 0x334155 : 0x1e293b,
+          eyeColor: parseInt(d.c.replace('#', '0x')), hairStyle: d.hs, isSkirt: isGirl, isSailor: isGirl, cute: isGirl,
           scale: d.g === 'adult' ? 1.16 : 1.0
         });
         rig.root.position.set(d.x, d.y, d.z);
         const plate = createNameplate(d.name, d.c); plate.position.set(0, 2.48, 0); rig.root.add(plate);
         scene.add(rig.root);
-        npcs.push({
-          id: d.id, name: d.name, role: d.role, accent: d.c, cfg: d,
-          voice: { vIdx: idx + 2, pitch: d.p, rate: d.r },
-          line: d.line, rig, pos: rig.root.position
-        });
+        npcs.push({ id: d.id, name: d.name, role: d.role, accent: d.c, cfg: d, voice: { vIdx: idx + 2, pitch: d.p, rate: d.r }, line: d.line, rig, pos: rig.root.position });
       });
     }
 
     // =========================================================================
-    // 7. ZERO-FREEZE UI MODAL MANAGER (HALLO PC 6-SUBJECT QUIZ & MINIGAME HUB)
+    // 8. ZERO-FREEZE UI MODALS (EVENT HUB, HALLO PC 6-SUBJECT QUIZ, TEKKEN)
     // =========================================================================
-    function openUIModal(title, htmlOrRenderFn, fromPC = false) {
+    function openUIModal(title, renderFn, fromPC = false) {
       state.uiModalOpen = true;
-      state.lastPCExitPos = fromPC ? new THREE.Vector3(8, 0, -34.5) : null;
+      state.lastPCExitPos = fromPC ? new THREE.Vector3(8, 0, -34.0) : null;
       document.getElementById('ui-modal-title').textContent = title;
       const body = document.getElementById('ui-modal-body');
-      if (typeof htmlOrRenderFn === 'string') body.innerHTML = htmlOrRenderFn;
-      else { body.innerHTML = ''; htmlOrRenderFn(body); }
+      body.innerHTML = ''; renderFn(body);
       document.getElementById('ui-modal').classList.remove('hidden');
       document.getElementById('interact-prompt').classList.add('hidden');
       updatePadVisibility();
@@ -1300,44 +1450,57 @@
     function closeUIModal() {
       state.uiModalOpen = false;
       document.getElementById('ui-modal').classList.add('hidden');
-      // Move player slightly back from PC trigger so it NEVER re-triggers immediately!
       if (state.lastPCExitPos && state.mode === 'explore') {
-        phys.pos.copy(state.lastPCExitPos);
-        playerRig.root.position.copy(phys.pos);
+        players[0].pos.copy(state.lastPCExitPos);
+        players[0].rig.root.position.copy(players[0].pos);
         state.lastPCExitPos = null;
       }
       updatePadVisibility();
     }
 
-    function openMinigameHub() {
-      openUIModal('🎮 ハローワールド・ミニゲームハブ', (body) => {
+    function openEventHub() {
+      openUIModal('🎮 ハローワールド・イベント＆ミニゲーム', (body) => {
         body.innerHTML = `
-          <p class="text-xs text-pink-200">遊びたいミニゲームを選んでね！いつでも教室や学園に戻れるよ！</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button id="hub-quiz" class="p-3.5 rounded-2xl bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/60 text-left cursor-pointer">
-              <div class="text-base font-black text-white">💻 HALLO PC & 6教科クイズ</div>
-              <div class="text-[11px] text-sky-100 mt-0.5">プログラミング・算数・理科・英語・漢字！</div>
+          <p class="text-xs text-pink-200">挑戦したいイベントを選んでね！いつでも自由に学園へ戻れるよ！</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="ev-quiz" class="p-3 rounded-2xl bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/60 text-left cursor-pointer">
+              <div class="text-sm font-black text-white">💻 HALLO PC 6教科クイズ</div>
+              <div class="text-[10px] text-sky-100">プログラミング・算数・理科・英語・漢字</div>
             </button>
-            <button id="hub-tekken" class="p-3.5 rounded-2xl bg-rose-500/35 hover:bg-rose-500/50 border border-rose-300/60 text-left cursor-pointer">
-              <div class="text-base font-black text-white">🥊 鉄拳スタイル3D格闘</div>
-              <div class="text-[11px] text-rose-100 mt-0.5">T.Koiや仲間たちと熱い3Dバトル！</div>
+            <button id="ev-soccer" class="p-3 rounded-2xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/60 text-left cursor-pointer">
+              <div class="text-sm font-black text-white">⚽ 熱血3Dサッカー</div>
+              <div class="text-[10px] text-emerald-100">90秒マッチ！AI戦＆2P対戦対応</div>
             </button>
-            <button id="hub-athletics" class="p-3.5 rounded-2xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/60 text-left cursor-pointer sm:col-span-2">
-              <div class="text-base font-black text-white">🏃‍♂️ スカイライン・アスレチック</div>
-              <div class="text-[11px] text-emerald-100 mt-0.5">動く足場・バネパッド・回転バーを越えて金色カップをめざせ！</div>
+            <button id="ev-hideseek" class="p-3 rounded-2xl bg-teal-500/30 hover:bg-teal-500/45 border border-teal-300/60 text-left cursor-pointer">
+              <div class="text-sm font-black text-white">🌲 鎮守の森・神社かくれんぼ</div>
+              <div class="text-[10px] text-teal-100">森に隠れた5人の仲間をレーダーで探せ！</div>
+            </button>
+            <button id="ev-haunted" class="p-3 rounded-2xl bg-purple-500/35 hover:bg-purple-500/50 border border-purple-300/60 text-left cursor-pointer">
+              <div class="text-sm font-black text-white">👻 恐怖のお化け屋敷</div>
+              <div class="text-[10px] text-purple-100">懐中電灯で幽霊をよけ霊鍵3つを集めろ！</div>
+            </button>
+            <button id="ev-athletics" class="p-3 rounded-2xl bg-amber-500/30 hover:bg-amber-500/45 border border-amber-300/60 text-left cursor-pointer">
+              <div class="text-sm font-black text-white">🏃‍♂️ スカイライン・アスレチック</div>
+              <div class="text-[10px] text-amber-100">動く足場＆バネパッドで金色カップへ！</div>
+            </button>
+            <button id="ev-tekken" class="p-3 rounded-2xl bg-rose-500/35 hover:bg-rose-500/50 border border-rose-300/60 text-left cursor-pointer">
+              <div class="text-sm font-black text-white">🥊 鉄拳3D＆最終ボスT.Koi戦</div>
+              <div class="text-[10px] text-rose-100">T.Koiや2Pと熱い3D格闘バトル！</div>
             </button>
           </div>
         `;
-        body.querySelector('#hub-quiz').addEventListener('click', () => openQuizSubjectMenu(false));
-        body.querySelector('#hub-tekken').addEventListener('click', () => openTekkenSelectMenu());
-        body.querySelector('#hub-athletics').addEventListener('click', () => { closeUIModal(); startAthleticsMode(); });
+        body.querySelector('#ev-quiz').addEventListener('click', () => openQuizSubjectMenu(false));
+        body.querySelector('#ev-soccer').addEventListener('click', () => { closeUIModal(); startSoccerEvent(); });
+        body.querySelector('#ev-hideseek').addEventListener('click', () => { closeUIModal(); startHideSeekEvent(); });
+        body.querySelector('#ev-haunted').addEventListener('click', () => { closeUIModal(); startHauntedEvent(); });
+        body.querySelector('#ev-athletics').addEventListener('click', () => { closeUIModal(); startAthleticsMode(); });
+        body.querySelector('#ev-tekken').addEventListener('click', () => openTekkenSelectMenu());
       });
     }
 
     function openQuizSubjectMenu(fromPC = true) {
       openUIModal('💻 HALLO PC — 6教科クイズ選択', (body) => {
         body.innerHTML = `
-          <p class="text-xs text-sky-200">挑戦したい教科を選んでね！（全5問・4択・コイン＆ゆうきアップ！）</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button data-sub="prog"    class="qsub p-3 rounded-2xl bg-sky-500/30 hover:bg-sky-500/50 border border-sky-300/50 text-left font-black text-white cursor-pointer">💻 HALLOプログラミング</button>
             <button data-sub="math"    class="qsub p-3 rounded-2xl bg-amber-500/30 hover:bg-amber-500/50 border border-amber-300/50 text-left font-black text-white cursor-pointer">➗ 算数・数学</button>
@@ -1352,171 +1515,175 @@
     }
 
     function startQuizSession(subKey, fromPC) {
-      let pool = [];
-      let title = '🌟 全教科ミックスチャレンジ';
-      if (subKey === 'mix') {
-        Object.values(QUIZ_BANK).forEach(s => pool.push(...s.questions));
-        pool = pool.sort(() => Math.random() - 0.5).slice(0, 5);
-      } else {
-        title = QUIZ_BANK[subKey].title;
-        pool = [...QUIZ_BANK[subKey].questions];
-      }
-
-      let idx = 0, score = 0, combo = 0, locked = false;
+      let pool = subKey === 'mix' ? Object.values(QUIZ_BANK).flatMap(s => s.questions).sort(() => Math.random() - 0.5).slice(0, 5) : [...QUIZ_BANK[subKey].questions];
+      let title = subKey === 'mix' ? '🌟 全教科ミックス' : QUIZ_BANK[subKey].title;
+      let idx = 0, score = 0, locked = false;
 
       function renderQ(body) {
         if (idx >= pool.length) {
-          const coinsWon = score * 20;
-          addStats(score * 3, score * 4, coinsWon);
-          if (state.storyStep === 2) {
-            state.storyStep = 3; updateQuestUI(); sfxQuest();
-            showToast('🎉 STEP 2クリア！次はアスレチックか鉄拳アリーナに挑戦しよう！');
-          }
+          addStats(score * 3, score * 4, score * 20);
+          if (state.storyStep === 2) { state.storyStep = 3; updateQuestUI(); sfxQuest(); showToast('🎉 CH2クリア！次は乗り物に乗って学園をドライブしよう！'); }
           body.innerHTML = `
             <div class="text-center py-3 space-y-3">
               <div class="text-4xl">🏆✨</div>
               <div class="text-xl font-black text-amber-300">${score} / ${pool.length} 問正解！</div>
-              <div class="text-xs font-bold text-pink-200">獲得報酬: 🪙 +${coinsWon} コイン / ♥ +${score * 3} 好感度 / ✨ +${score * 4} ゆうき</div>
               <div class="flex gap-2 justify-center pt-2">
-                <button id="q-retry" class="px-4 py-2.5 rounded-xl bg-sky-500/50 hover:bg-sky-500/70 text-white font-black text-xs cursor-pointer">🔄 もう一度</button>
-                <button id="q-back"  class="px-4 py-2.5 rounded-xl bg-pink-500/50 hover:bg-pink-500/70 text-white font-black text-xs cursor-pointer">📚 教科選択へ</button>
-                <button id="q-exit"  class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-black text-xs cursor-pointer">✕ もどる</button>
+                <button id="q-back" class="px-4 py-2 rounded-xl bg-pink-500/50 text-white font-black text-xs cursor-pointer">📚 教科選択へ</button>
+                <button id="q-exit" class="px-4 py-2 rounded-xl bg-white/15 text-white font-black text-xs cursor-pointer">✕ もどる</button>
               </div>
             </div>
           `;
-          body.querySelector('#q-retry').addEventListener('click', () => startQuizSession(subKey, fromPC));
           body.querySelector('#q-back').addEventListener('click', () => openQuizSubjectMenu(fromPC));
           body.querySelector('#q-exit').addEventListener('click', closeUIModal);
           return;
         }
-
-        const item = pool[idx];
-        locked = false;
+        const item = pool[idx]; locked = false;
         body.innerHTML = `
-          <div class="flex items-center justify-between text-xs font-black">
-            <span class="text-sky-300">第 ${idx + 1} / ${pool.length} 問</span>
-            <span class="text-amber-300">スコア: ${score} ${combo >= 2 ? `🔥 ${combo}コンボ!` : ''}</span>
-          </div>
-          <div class="bg-slate-950/75 p-4 rounded-2xl border border-white/15 text-sm sm:text-base font-black text-white leading-relaxed">
-            ${item.q}
-          </div>
+          <div class="flex justify-between text-xs font-black"><span class="text-sky-300">第 ${idx + 1} / ${pool.length} 問</span><span class="text-amber-300">スコア: ${score}</span></div>
+          <div class="bg-slate-950/75 p-4 rounded-2xl border border-white/15 text-sm font-black text-white">${item.q}</div>
           <div id="q-opts" class="grid grid-cols-1 gap-2"></div>
           <div id="q-feedback" class="hidden p-3 rounded-xl text-xs font-bold"></div>
         `;
-        const optsDiv = body.querySelector('#q-opts');
         item.opts.forEach((o, oi) => {
           const btn = document.createElement('button');
-          btn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-sky-500/35 border border-white/20 text-xs sm:text-sm font-black text-white cursor-pointer';
+          btn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-sky-500/35 border border-white/20 text-xs font-black text-white cursor-pointer';
           btn.textContent = `${['A', 'B', 'C', 'D'][oi]}. ${o}`;
           btn.addEventListener('click', () => {
-            if (locked) return;
-            locked = true;
-            const fb = body.querySelector('#q-feedback');
-            fb.classList.remove('hidden');
-            if (oi === item.ans) {
-              score++; combo++; sfxPickup();
-              btn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-emerald-500/50 border-2 border-emerald-300 text-xs sm:text-sm font-black text-white';
-              fb.className = 'p-3 rounded-xl text-xs font-bold bg-emerald-500/25 border border-emerald-300/50 text-emerald-100';
-              fb.innerHTML = `⭕ せいかい！ ${item.exp}`;
-            } else {
-              combo = 0; sfxHit();
-              btn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-rose-500/50 border-2 border-rose-300 text-xs sm:text-sm font-black text-white';
-              fb.className = 'p-3 rounded-xl text-xs font-bold bg-rose-500/25 border border-rose-300/50 text-rose-100';
-              fb.innerHTML = `❌ ざんねん！ 正解は「${item.opts[item.ans]}」 — ${item.exp}`;
-            }
-            const nextBtn = document.createElement('button');
-            nextBtn.className = 'mt-2 w-full py-2 rounded-xl bg-gradient-to-r from-sky-500 to-pink-500 text-white font-black text-xs cursor-pointer';
-            nextBtn.textContent = idx + 1 < pool.length ? '次の問題へ →' : '結果を見る →';
-            nextBtn.addEventListener('click', () => { idx++; renderQ(body); });
-            fb.appendChild(nextBtn);
+            if (locked) return; locked = true;
+            const fb = body.querySelector('#q-feedback'); fb.classList.remove('hidden');
+            if (oi === item.ans) { score++; sfxPickup(); fb.className = 'p-3 rounded-xl text-xs font-bold bg-emerald-500/25 text-emerald-100'; fb.innerHTML = `⭕ せいかい！ ${item.exp}`; }
+            else { sfxHit(); fb.className = 'p-3 rounded-xl text-xs font-bold bg-rose-500/25 text-rose-100'; fb.innerHTML = `❌ 正解は「${item.opts[item.ans]}」 — ${item.exp}`; }
+            const nb = document.createElement('button');
+            nb.className = 'mt-2 w-full py-2 rounded-xl bg-gradient-to-r from-sky-500 to-pink-500 text-white font-black text-xs cursor-pointer';
+            nb.textContent = idx + 1 < pool.length ? '次の問題へ →' : '結果を見る →';
+            nb.addEventListener('click', () => { idx++; renderQ(body); });
+            fb.appendChild(nb);
           });
-          optsDiv.appendChild(btn);
+          body.querySelector('#q-opts').appendChild(btn);
         });
       }
-
       openUIModal(title, renderQ, fromPC);
     }
 
     // =========================================================================
-    // 8. TEKKEN-STYLE 3D FIGHTING ARENA (PLAYABLE WITH FULL ANIMATIONS)
+    // 9. INTENSE PLAYABLE EVENTS (SOCCER, HIDE & SEEK, HAUNTED, ATHLETICS, TEKKEN)
     // =========================================================================
-    const TEKKEN_OPPONENTS = [
-      { id: 'tkoi',   name: '👑 最終ボス：T.Koi', diff: '最強', color: 0xfacc15, voice: TKOI_VOICE },
-      { id: 'aisei',  name: 'アイセイ',           diff: 'ふつう', color: 0x38bdf8 },
-      { id: 'fumio',  name: 'フミオ',             diff: 'やさしい', color: 0x60a5fa },
-      { id: 'hanami', name: 'ハナミ',             diff: 'ふつう', color: 0xf9a8d4 },
-      { id: 'yuika',  name: 'ユイカ',             diff: 'ふつう', color: 0x38bdf8 },
-      { id: 'anne',   name: 'アンネ',             diff: 'つよい', color: 0xfbbf24 },
-      { id: 'ryoma',  name: 'リョウマ先生',       diff: 'つよい', color: 0xfacc15 }
-    ];
+    function exitAllEvents() {
+      soccer.active = false; hideSeek.active = false; haunted.active = false; ath.active = false;
+      p1Flashlight.intensity = 0; p2Flashlight.intensity = 0;
+      hideSeekTargets.forEach(t => scene.remove(t.mesh)); hideSeekTargets.length = 0;
+      document.getElementById('event-hud').classList.add('hidden');
+      state.mode = 'explore';
+      if (state.bgmAuto) setBGMTrack(0);
+    }
+
+    function startSoccerEvent() {
+      exitAllEvents();
+      state.mode = 'soccer'; soccer.active = true; soccer.timer = 90; soccer.scoreP1 = 0; soccer.scoreP2 = 0;
+      players.forEach(p => { if (p.vehicle) dismountVehicle(p); });
+      players[0].pos.set(0, 0, 74); players[1].pos.set(0, 0, 98);
+      ballPhys.pos.set(0, 0.65, 86); ballPhys.vel.set(0, 0, 0);
+      document.getElementById('ev-title').textContent = '⚽ 熱血3Dサッカー (90秒マッチ)';
+      document.getElementById('event-hud').classList.remove('hidden');
+      if (state.bgmAuto) setBGMTrack(4);
+      showToast('⚽ キックオフ！ボールに近づいて□/体当たりでゴールを決めろ！');
+    }
+
+    function startHideSeekEvent() {
+      exitAllEvents();
+      state.mode = 'hideseek'; hideSeek.active = true; hideSeek.timer = 75; hideSeek.found = 0;
+      players.forEach(p => { if (p.vehicle) dismountVehicle(p); });
+      players[0].pos.set(112, 0, -45); players[1].pos.set(115, 0, -45);
+      const spots = [[96, -68], [128, -70], [102, -96], [126, -94], [112, -82]];
+      spots.forEach(([x, z], i) => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.8, 10), new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.45 }));
+        m.position.set(x, 0.9, z);
+        const tag = createNameplate(`かくれんぼ仲間 ${i + 1}`, '#34d399'); tag.position.set(0, 1.5, 0); m.add(tag);
+        scene.add(m);
+        hideSeekTargets.push({ mesh: m, pos: m.position, found: false });
+      });
+      document.getElementById('ev-title').textContent = '🌲 鎮守の森・神社かくれんぼ';
+      document.getElementById('event-hud').classList.remove('hidden');
+      if (state.bgmAuto) setBGMTrack(5);
+      showToast('🌲 森に隠れた5人の仲間をレーダーを頼りに全員見つけよう！');
+    }
+
+    function startHauntedEvent() {
+      exitAllEvents();
+      state.mode = 'haunted'; haunted.active = true; haunted.keysFound = 0; haunted.hp = 3; haunted.invuln = 0;
+      players.forEach(p => { if (p.vehicle) dismountVehicle(p); });
+      players[0].pos.set(-112, 0, -21); players[1].pos.set(-109, 0, -21);
+      hauntedKeys.forEach(k => { k.got = false; k.mesh.visible = true; });
+      p1Flashlight.intensity = 3.5; p2Flashlight.intensity = 3.5;
+      applyTimeMode(3);
+      document.getElementById('ev-title').textContent = '👻 恐怖のお化け屋敷 (霊鍵3つを集めろ！)';
+      document.getElementById('event-hud').classList.remove('hidden');
+      if (state.bgmAuto) setBGMTrack(6);
+      showToast('👻 懐中電灯ON！幽霊をよけながら青い霊鍵を3つ集めて脱出しよう！');
+    }
+
+    function startAthleticsMode() {
+      exitAllEvents();
+      state.mode = 'athletics'; ath.active = true; ath.timer = 0; ath.cp = 1; ath.stars = 0; ath.finished = false;
+      ath.respawn.set(0, 4.5, 62);
+      players.forEach(p => { if (p.vehicle) dismountVehicle(p); });
+      athStars.forEach(s => { s.got = false; s.mesh.visible = true; });
+      players[0].pos.copy(ath.respawn); players[1].pos.set(2, 4.5, 62);
+      document.getElementById('ev-title').textContent = '🏃‍♂️ スカイライン・アスレチック';
+      document.getElementById('event-hud').classList.remove('hidden');
+      if (state.bgmAuto) setBGMTrack(3);
+      showToast('🏃‍♂️ 動く足場とバネパッドを越えて金色カップをめざせ！');
+    }
 
     function openTekkenSelectMenu() {
-      openUIModal('🥊 鉄拳スタイル3D格闘 — 対戦相手を選ぼう！', (body) => {
+      openUIModal('🥊 鉄拳スタイル3D格闘 — 対戦相手を選択！', (body) => {
         body.innerHTML = `
-          <p class="text-xs text-rose-200">体育館の3Dバトルリングで対決！□パンチ / △キック / ○必殺技 / ✕ジャンプ / L1ガード</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${TEKKEN_OPPONENTS.map(o => `
-              <button data-oid="${o.id}" class="tk-pick p-3 rounded-2xl bg-white/10 hover:bg-rose-500/40 border border-white/20 text-left cursor-pointer flex justify-between items-center">
-                <span class="font-black text-white text-xs sm:text-sm">${o.name}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-200 font-bold">${o.diff}</span>
-              </button>
-            `).join('')}
+            <button data-oid="tkoi" class="tk-pick p-3 rounded-2xl bg-rose-500/40 hover:bg-rose-500/60 border border-amber-300/60 text-left font-black text-white cursor-pointer">👑 最終ボス：T.Koi</button>
+            <button data-oid="pvp"  class="tk-pick p-3 rounded-2xl bg-sky-500/40 hover:bg-sky-500/60 border border-sky-300/60 text-left font-black text-white cursor-pointer">👥 P1 vs P2 対戦</button>
+            <button data-oid="hanami" class="tk-pick p-3 rounded-2xl bg-white/10 hover:bg-pink-500/40 border border-white/20 text-left font-black text-white cursor-pointer">🌸 ハナミ</button>
+            <button data-oid="ryoma"  class="tk-pick p-3 rounded-2xl bg-white/10 hover:bg-amber-500/40 border border-white/20 text-left font-black text-white cursor-pointer">👨‍🏫 リョウマ先生</button>
           </div>
         `;
-        body.querySelectorAll('.tk-pick').forEach(b => b.addEventListener('click', () => {
-          closeUIModal();
-          startTekkenMatch(b.dataset.oid);
-        }));
+        body.querySelectorAll('.tk-pick').forEach(b => b.addEventListener('click', () => { closeUIModal(); startTekkenMatch(b.dataset.oid); }));
       });
     }
 
     function startTekkenMatch(oppId) {
-      state.mode = 'tekken';
-      tk.active = true; tk.finished = false; tk.oppId = oppId;
+      exitAllEvents();
+      state.mode = 'tekken'; tk.active = true; tk.finished = false; tk.oppId = oppId; tk.isPvP = (oppId === 'pvp');
       tk.p1Hp = 100; tk.p2Hp = 100; tk.p1Super = 40;
       tk.p1X = -4.2; tk.p2X = 4.2; tk.p1Y = 0.2; tk.p2Y = 0.2; tk.p1Vy = 0; tk.p2Vy = 0;
       tk.p1Act = 'idle'; tk.p1ActT = 0; tk.p2Act = 'idle'; tk.p2ActT = 0; tk.p2AiT = 0.7;
       tk.comboCount = 0; tk.koSlow = 0;
 
       if (tk.oppRig) { scene.remove(tk.oppRig.root); tk.oppRig = null; }
-      const oppMeta = TEKKEN_OPPONENTS.find(o => o.id === oppId);
-      tk.oppName = oppMeta.name;
-      if (oppId === 'tkoi') {
-        tk.oppRig = buildAnimeCharacter({ hairColor: 0x0f172a, topColor: 0x111827, accentColor: 0xfacc15, bottomColor: 0x1e293b, hairStyle: 'hero', sunglasses: true, scale: 1.25 });
-      } else {
-        const npc = npcs.find(n => n.id === oppId);
-        const d = npc.cfg;
-        const isGirl = d.g === 'girl';
-        tk.oppRig = buildAnimeCharacter({
-          hairColor: d.h, topColor: d.g === 'adult' ? 0x1e293b : (isGirl ? 0xffffff : 0x1e3a8a),
-          accentColor: parseInt(d.c.replace('#', '0x')), bottomColor: isGirl ? 0x334155 : 0x1e293b,
-          eyeColor: parseInt(d.c.replace('#', '0x')), hairStyle: d.hs, isSkirt: isGirl, isSailor: isGirl, cute: isGirl,
-          scale: d.g === 'adult' ? 1.16 : 1.05
-        });
-      }
+      const oppPreset = oppId === 'pvp' ? (CHAR_PRESETS[state.p2Char] || CHAR_PRESETS.hana) : (CHAR_PRESETS[oppId] || CHAR_PRESETS.tkoi);
+      tk.oppName = oppId === 'tkoi' ? '👑 T.Koi' : oppPreset.name;
+      tk.oppRig = buildAnimeCharacter(oppPreset);
       scene.add(tk.oppRig.root);
       bossRig.root.visible = false;
+      players[1].rig.root.visible = false;
 
       document.getElementById('main-hud-left').classList.add('hidden');
       document.getElementById('main-hud-right').classList.add('hidden');
       document.getElementById('tekken-hud').classList.remove('hidden');
+      document.getElementById('tk-p1-name').textContent = `${players[0].name} (P1)`;
       document.getElementById('tk-p2-name').textContent = tk.oppName;
       updateTekkenHUD();
-      updatePS5Labels();
-      if (state.bgmAuto) setBGMTrack(oppId === 'tkoi' ? 8 : 7);
+      if (state.bgmAuto) setBGMTrack(7);
       popText('🥊 FIGHT!!', '#facc15');
     }
 
     function exitTekkenMatch() {
-      tk.active = false;
-      state.mode = 'explore';
+      tk.active = false; state.mode = 'explore';
       if (tk.oppRig) { scene.remove(tk.oppRig.root); tk.oppRig = null; }
       bossRig.root.visible = true;
-      phys.pos.set(-50, 0.2, -25);
+      players[1].rig.root.visible = state.is2P;
+      players[0].pos.set(-54, 0.2, -24);
       document.getElementById('tekken-hud').classList.add('hidden');
       document.getElementById('main-hud-left').classList.remove('hidden');
       document.getElementById('main-hud-right').classList.remove('hidden');
-      updatePS5Labels();
       if (state.bgmAuto) setBGMTrack(0);
     }
 
@@ -1532,13 +1699,10 @@
     function tekkenP1Attack(type) {
       if (!tk.active || tk.finished || tk.p1ActT > 0.05) return;
       if (type === 'special') {
-        if (tk.p1Super < 40) { showToast('⚡ 必殺ゲージが足りないよ！パンチで溜めよう！'); return; }
+        if (tk.p1Super < 40) { showToast('⚡ 必殺ゲージが足りないよ！'); return; }
         tk.p1Super -= 40; tk.p1Act = 'special'; tk.p1ActT = 0.5; tk.p1HitDone = false; sfxSpecial();
-      } else if (type === 'kick') {
-        tk.p1Act = 'kick'; tk.p1ActT = 0.36; tk.p1HitDone = false; sfxDash();
-      } else {
-        tk.p1Act = 'punch'; tk.p1ActT = 0.28; tk.p1HitDone = false; sfxPunch();
-      }
+      } else if (type === 'kick') { tk.p1Act = 'kick'; tk.p1ActT = 0.36; tk.p1HitDone = false; sfxDash(); }
+      else { tk.p1Act = 'punch'; tk.p1ActT = 0.28; tk.p1HitDone = false; sfxPunch(); }
       updateTekkenHUD();
     }
 
@@ -1547,75 +1711,59 @@
       if (tk.koSlow > 0) { tk.koSlow -= dt; dt *= 0.25; }
       if (tk.comboTimer > 0) { tk.comboTimer -= dt; if (tk.comboTimer <= 0) { tk.comboCount = 0; updateTekkenHUD(); } }
 
-      // P1 Movement
       let mx = touch.lx;
-      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-      tk.p1Guard = !!(keys['ShiftLeft'] || keys['ShiftRight'] || touch.sprint);
-
-      if (!tk.finished && tk.p1ActT <= 0 && !tk.p1Guard) {
-        tk.p1X = Math.max(-10, Math.min(10, tk.p1X + mx * 7.5 * dt));
-      }
-      tk.p1Vy -= 26 * dt; tk.p1Y += tk.p1Vy * dt;
-      if (tk.p1Y <= 0.2) { tk.p1Y = 0.2; tk.p1Vy = 0; }
+      if (keys['KeyA']) mx -= 1; if (keys['KeyD']) mx += 1;
+      tk.p1Guard = !!(keys['ShiftLeft'] || touch.sprint);
+      if (!tk.finished && tk.p1ActT <= 0 && !tk.p1Guard) tk.p1X = Math.max(-10, Math.min(10, tk.p1X + mx * 7.5 * dt));
+      tk.p1Vy -= 26 * dt; tk.p1Y += tk.p1Vy * dt; if (tk.p1Y <= 0.2) { tk.p1Y = 0.2; tk.p1Vy = 0; }
       if (tk.p1ActT > 0) { tk.p1ActT -= dt; if (tk.p1ActT <= 0) tk.p1Act = 'idle'; }
 
-      // P2 AI
-      tk.p2Vy -= 26 * dt; tk.p2Y += tk.p2Vy * dt;
-      if (tk.p2Y <= 0.2) { tk.p2Y = 0.2; tk.p2Vy = 0; }
+      tk.p2Vy -= 26 * dt; tk.p2Y += tk.p2Vy * dt; if (tk.p2Y <= 0.2) { tk.p2Y = 0.2; tk.p2Vy = 0; }
       if (tk.p2ActT > 0) { tk.p2ActT -= dt; if (tk.p2ActT <= 0) tk.p2Act = 'idle'; }
 
       const dist = Math.abs(tk.p2X - tk.p1X);
       if (!tk.finished && tk.p2ActT <= 0) {
-        tk.p2AiT -= dt;
-        const dir = tk.p1X < tk.p2X ? -1 : 1;
-        if (dist > 2.3) tk.p2X = Math.max(-10, Math.min(10, tk.p2X + dir * 4.8 * dt));
-        if (tk.p2AiT <= 0) {
-          tk.p2AiT = tk.oppId === 'tkoi' ? 0.85 : 1.25;
-          tk.p2Guard = false;
-          if (dist < 2.9) {
-            const r = Math.random();
-            if (r < 0.45) { tk.p2Act = 'punch'; tk.p2ActT = 0.32; tk.p2HitDone = false; sfxPunch(); }
-            else if (r < 0.8) { tk.p2Act = 'kick'; tk.p2ActT = 0.4; tk.p2HitDone = false; sfxDash(); }
-            else { tk.p2Guard = true; }
+        if (tk.isPvP) {
+          let p2m = 0; if (keys['ArrowLeft']) p2m -= 1; if (keys['ArrowRight']) p2m += 1;
+          tk.p2X = Math.max(-10, Math.min(10, tk.p2X + p2m * 7.5 * dt));
+          if (keys['Enter'] || keys['Slash']) { tk.p2Act = 'punch'; tk.p2ActT = 0.3; tk.p2HitDone = false; sfxPunch(); }
+        } else {
+          tk.p2AiT -= dt;
+          const dir = tk.p1X < tk.p2X ? -1 : 1;
+          if (dist > 2.3) tk.p2X = Math.max(-10, Math.min(10, tk.p2X + dir * 4.8 * dt));
+          if (tk.p2AiT <= 0) {
+            tk.p2AiT = tk.oppId === 'tkoi' ? 0.85 : 1.2; tk.p2Guard = false;
+            if (dist < 2.9) {
+              const r = Math.random();
+              if (r < 0.45) { tk.p2Act = 'punch'; tk.p2ActT = 0.32; tk.p2HitDone = false; sfxPunch(); }
+              else if (r < 0.8) { tk.p2Act = 'kick'; tk.p2ActT = 0.4; tk.p2HitDone = false; sfxDash(); }
+              else tk.p2Guard = true;
+            }
           }
         }
       }
 
-      // Hit Detection P1 -> P2
       if (!tk.finished && tk.p1Act !== 'idle' && tk.p1Act !== 'hurt' && !tk.p1HitDone && dist < (tk.p1Act === 'special' ? 3.8 : 2.7)) {
         tk.p1HitDone = true;
-        const baseDmg = tk.p1Act === 'special' ? 24 : tk.p1Act === 'kick' ? 14 : 9;
-        const dmg = tk.p2Guard ? Math.round(baseDmg * 0.3) : baseDmg;
-        tk.p2Hp = Math.max(0, tk.p2Hp - dmg);
-        tk.p1Super = Math.min(100, tk.p1Super + 14);
-        tk.comboCount++; tk.comboTimer = 1.8;
-        tk.p2Act = 'hurt'; tk.p2ActT = 0.25;
-        state.shake = tk.p1Act === 'special' ? 0.45 : 0.2;
-        spawnBurst(new THREE.Vector3(tk.arenaCenter.x + tk.p2X, tk.p2Y + 1.3, tk.arenaCenter.z), tk.p1Act === 'special' ? 0xfacc15 : 0x38bdf8, 18);
-        popText(`💥 -${dmg}${tk.p2Guard ? ' (ガード)' : ''}`, '#facc15');
-        sfxHit(); updateTekkenHUD();
-
+        const dmg = Math.round((tk.p1Act === 'special' ? 24 : tk.p1Act === 'kick' ? 14 : 9) * (tk.p2Guard ? 0.3 : 1));
+        tk.p2Hp = Math.max(0, tk.p2Hp - dmg); tk.p1Super = Math.min(100, tk.p1Super + 14);
+        tk.comboCount++; tk.comboTimer = 1.8; tk.p2Act = 'hurt'; tk.p2ActT = 0.25;
+        state.shake = 0.25; spawnBurst(new THREE.Vector3(tk.arenaCenter.x + tk.p2X, tk.p2Y + 1.3, tk.arenaCenter.z), 0xfacc15, 16);
+        popText(`💥 -${dmg}`, '#facc15'); sfxHit(); updateTekkenHUD();
         if (tk.p2Hp <= 0) finishTekkenMatch(true);
       }
 
-      // Hit Detection P2 -> P1
       if (!tk.finished && tk.p2Act !== 'idle' && tk.p2Act !== 'hurt' && !tk.p2HitDone && dist < 2.6 && tk.p1Y < 1.3) {
         tk.p2HitDone = true;
-        const baseDmg = tk.oppId === 'tkoi' ? 13 : 9;
-        const dmg = tk.p1Guard ? Math.round(baseDmg * 0.25) : baseDmg;
-        tk.p1Hp = Math.max(0, tk.p1Hp - dmg);
-        tk.p1Act = 'hurt'; tk.p1ActT = 0.22;
-        sfxHit(); state.shake = 0.25;
-        const fx = document.getElementById('screen-fx'); fx.classList.remove('damage-flash'); void fx.offsetWidth; fx.classList.add('damage-flash');
-        updateTekkenHUD();
+        const dmg = Math.round((tk.oppId === 'tkoi' ? 13 : 9) * (tk.p1Guard ? 0.25 : 1));
+        tk.p1Hp = Math.max(0, tk.p1Hp - dmg); tk.p1Act = 'hurt'; tk.p1ActT = 0.22;
+        sfxHit(); state.shake = 0.25; updateTekkenHUD();
         if (tk.p1Hp <= 0) finishTekkenMatch(false);
       }
 
-      // Position & Animate Fighters
-      playerRig.root.position.set(tk.arenaCenter.x + tk.p1X, tk.p1Y, tk.arenaCenter.z);
-      playerRig.root.rotation.y = tk.p1X < tk.p2X ? Math.PI / 2 : -Math.PI / 2;
-      animateFighterRig(playerRig, tk.p1Act, tk.p1ActT, tk.p1Guard, t);
+      players[0].rig.root.position.set(tk.arenaCenter.x + tk.p1X, tk.p1Y, tk.arenaCenter.z);
+      players[0].rig.root.rotation.y = tk.p1X < tk.p2X ? Math.PI / 2 : -Math.PI / 2;
+      animateFighterRig(players[0].rig, tk.p1Act, tk.p1ActT, tk.p1Guard, t);
 
       if (tk.oppRig) {
         tk.oppRig.root.position.set(tk.arenaCenter.x + tk.p2X, tk.p2Y, tk.arenaCenter.z);
@@ -1623,81 +1771,76 @@
         animateFighterRig(tk.oppRig, tk.p2Act, tk.p2ActT, tk.p2Guard, t);
       }
 
-      // Dramatic Side-View Fighting Camera
       const midX = tk.arenaCenter.x + (tk.p1X + tk.p2X) / 2;
-      camera.position.set(midX + (Math.random() - 0.5) * state.shake, 3.6 + (Math.random() - 0.5) * state.shake, tk.arenaCenter.z + 11.5);
-      camera.lookAt(midX, 1.8, tk.arenaCenter.z);
+      camera1.position.set(midX + (Math.random() - 0.5) * state.shake, 3.6, tk.arenaCenter.z + 11.5);
+      camera1.lookAt(midX, 1.8, tk.arenaCenter.z);
     }
 
     function finishTekkenMatch(win) {
       tk.finished = true; tk.koSlow = 1.1; sfxFirework();
-      popText(win ? '🏆 K.O.!! レンの勝利!!' : '💥 K.O.!! もういちど挑戦だ！', win ? '#facc15' : '#f43f5e');
+      popText(win ? '🏆 K.O.!! 勝利!!' : '💥 K.O.!! リベンジだ！', win ? '#facc15' : '#f43f5e');
       if (win) {
-        addStats(15, 20, 120);
-        if (state.storyStep === 3) { state.storyStep = 4; updateQuestUI(); }
-        if (tk.oppId === 'tkoi' && state.storyStep <= 5) {
-          state.storyStep = 6; applyTimeMode(2);
-          const hana = npcs.find(n => n.id === 'hana'); hana.pos.set(0, 0.5, -78);
+        addStats(15, 20, 150);
+        if (tk.oppId === 'tkoi' && state.storyStep <= 7) {
+          state.storyStep = 8; applyTimeMode(2);
+          const hana = npcs.find(n => n.id === 'hana'); hana.pos.set(0, 0.5, -86);
           updateQuestUI();
           showToast('🏆 T.Koi撃破！夕焼けの「伝説の告白桜」でハナが待っている！');
         }
       }
       setTimeout(() => {
         if (!tk.active) return;
-        openUIModal(win ? '🏆 勝利！ K.O.!!' : '💥 敗北… リベンジしよう！', (body) => {
+        openUIModal(win ? '🏆 勝利！ K.O.!!' : '💥 敗北…', (body) => {
           body.innerHTML = `
-            <p class="text-center text-sm font-black text-white">${win ? `${tk.oppName} に見事勝利した！ (🪙 +120 コイン)` : `${tk.oppName} は強かった… もう一度挑戦しよう！`}</p>
             <div class="flex gap-2 justify-center pt-2">
-              <button id="tk-rematch" class="px-5 py-2.5 rounded-xl bg-rose-500/60 hover:bg-rose-500/80 text-white font-black text-xs cursor-pointer">🔥 再戦する</button>
-              <button id="tk-leave"   class="px-5 py-2.5 rounded-xl bg-sky-500/50 hover:bg-sky-500/70 text-white font-black text-xs cursor-pointer">🏫 学園へ戻る</button>
+              <button id="tk-rematch" class="px-5 py-2.5 rounded-xl bg-rose-500/60 text-white font-black text-xs cursor-pointer">🔥 再戦する</button>
+              <button id="tk-leave"   class="px-5 py-2.5 rounded-xl bg-sky-500/50 text-white font-black text-xs cursor-pointer">🏫 学園へ戻る</button>
             </div>
           `;
           body.querySelector('#tk-rematch').addEventListener('click', () => { closeUIModal(); startTekkenMatch(tk.oppId); });
           body.querySelector('#tk-leave').addEventListener('click', () => { closeUIModal(); exitTekkenMatch(); });
         });
-      }, 1200);
+      }, 1100);
     }
 
     // =========================================================================
-    // 9. SKYLINE ATHLETICS 3D PARKOUR MODE
+    // 10. VEHICLE MOUNT / DISMOUNT, DIALOGUE & HELPERS
     // =========================================================================
-    function startAthleticsMode() {
-      state.mode = 'athletics';
-      ath.active = true; ath.timer = 0; ath.cp = 1; ath.stars = 0; ath.finished = false;
-      ath.respawn.set(0, 4.5, 42);
-      athStars.forEach(s => { s.got = false; s.mesh.visible = true; });
-      phys.pos.copy(ath.respawn); phys.vel.set(0, 0, 0); phys.facing = 0; cam.yaw = Math.PI;
-      document.getElementById('athletics-hud').classList.remove('hidden');
-      document.getElementById('ath-cp').textContent = '1';
-      document.getElementById('ath-stars').textContent = '0';
-      if (state.bgmAuto) setBGMTrack(6);
-      showToast('🏃‍♂️ スカイライン・アスレチック開始！金色カップをめざせ！');
-    }
-
-    function exitAthleticsMode() {
-      ath.active = false; state.mode = 'explore';
-      phys.pos.set(0, 0.2, 34); phys.vel.set(0, 0, 0);
-      document.getElementById('athletics-hud').classList.add('hidden');
-      if (state.bgmAuto) setBGMTrack(0);
-    }
-
-    // =========================================================================
-    // 10. STORY QUEST GUIDE, DIALOGUE & HELPERS
-    // =========================================================================
-    function updateQuestUI() {
-      const cur = STORY_STEPS[Math.min(state.storyStep - 1, STORY_STEPS.length - 1)];
-      document.getElementById('quest-badge').textContent = state.storyStep <= 6 ? `STEP ${state.storyStep} / 6` : '★ ストーリークリア！';
-      document.getElementById('quest-title').textContent = state.storyStep <= 6 ? cur.title : 'フリーローム探検';
-      let desc = state.storyStep <= 6 ? cur.desc : '学園の31人やミニゲーム・9曲のBGMを自由に楽しもう！';
-      if (state.storyStep === 4) {
-        desc = `桜ガラス温室(${state.charmGreenhouse ? '✅' : '○'}) ・ 神社(${state.charmShrine ? '✅' : '○'})`;
+    function toggleVehicleForPlayer(p) {
+      if (state.mode === 'tekken') return;
+      if (p.vehicle) { dismountVehicle(p); return; }
+      let best = null, bestD = 4.2;
+      for (const v of vehicles) {
+        if (!v.rider && p.pos.distanceTo(v.pos) < bestD) { best = v; bestD = p.pos.distanceTo(v.pos); }
       }
-      document.getElementById('quest-desc').textContent = desc;
+      if (best) {
+        p.vehicle = best; best.rider = p;
+        if (best.type === 'bicycle') sfxBell();
+        else if (best.type === 'car' || best.type === 'bike') sfxHorn();
+        else sfxJump();
+        if (state.storyStep === 3) { state.storyStep = 4; updateQuestUI(); sfxQuest(); showToast('🎉 CH3クリア！次は熱血3Dサッカーに挑戦しよう！'); }
+        if (p.id === 0) document.getElementById('veh-hud-badge').textContent = best.label;
+        document.getElementById(p.id === 0 ? 'p1-hud-veh' : 'p2-hud-veh').textContent = best.label;
+        showToast(`${p.name} が ${best.label} に乗った！`);
+      }
+    }
 
-      const list = document.getElementById('story-guide-list');
-      list.innerHTML = STORY_STEPS.map(s => {
-        const done = state.storyStep > s.n;
-        const active = state.storyStep === s.n;
+    function dismountVehicle(p) {
+      if (!p.vehicle) return;
+      p.vehicle.rider = null;
+      p.pos.x += 2.2;
+      p.vehicle = null;
+      if (p.id === 0) document.getElementById('veh-hud-badge').textContent = '🚶 徒歩';
+      document.getElementById(p.id === 0 ? 'p1-hud-veh' : 'p2-hud-veh').textContent = '🚶 徒歩';
+    }
+
+    function updateQuestUI() {
+      const cur = STORY_CHAPTERS[Math.min(state.storyStep - 1, STORY_CHAPTERS.length - 1)];
+      document.getElementById('quest-badge').textContent = state.storyStep <= 8 ? `CH ${state.storyStep} / 8` : '★ ストーリークリア！';
+      document.getElementById('quest-title').textContent = state.storyStep <= 8 ? cur.title : 'フリーローム探検';
+      document.getElementById('quest-desc').textContent = state.storyStep <= 8 ? cur.desc : 'マルチプレイで学園のイベントや乗り物を自由に楽しもう！';
+      document.getElementById('story-guide-list').innerHTML = STORY_CHAPTERS.map(s => {
+        const done = state.storyStep > s.n, active = state.storyStep === s.n;
         return `<div class="p-1.5 rounded-lg ${active ? 'bg-pink-500/35 border border-pink-300/60 text-white' : done ? 'bg-emerald-500/20 text-emerald-200' : 'bg-white/5 text-slate-400'}"><div class="font-black">${done ? '✅' : active ? '▶' : '○'} ${s.title}</div></div>`;
       }).join('');
     }
@@ -1705,52 +1848,40 @@
     function getTrackedTarget() {
       if (state.storyStep === 1) return npcs.find(n => n.id === 'hana').pos;
       if (state.storyStep === 2) return interactSpots.find(s => s.id === 'hallo_pc').pos;
-      if (state.storyStep === 3) return interactSpots.find(s => s.id === 'athletics_gate').pos;
-      if (state.storyStep === 4) return !state.charmGreenhouse ? interactSpots.find(s => s.id === 'charm_greenhouse').pos : interactSpots.find(s => s.id === 'charm_shrine').pos;
-      if (state.storyStep === 5) return interactSpots.find(s => s.id === 'tekken_ring').pos;
+      if (state.storyStep === 3) return vehicles[0].pos;
+      if (state.storyStep === 4) return interactSpots.find(s => s.id === 'soccer_start').pos;
+      if (state.storyStep === 5) return interactSpots.find(s => s.id === 'hideseek_start').pos;
+      if (state.storyStep === 6) return interactSpots.find(s => s.id === 'haunted_start').pos;
+      if (state.storyStep === 7) return interactSpots.find(s => s.id === 'tekken_ring').pos;
       return npcs.find(n => n.id === 'hana').pos;
     }
 
     function openDialogueForNPC(npc) {
       let text = npc.line;
-      let choices = [{ renLine: `ありがとう、${npc.name}！またね！`, reply: `うん、レンくん！がんばってね！`, eff: [3, 2, 10] }];
-
+      let choices = [{ renLine: `ありがとう、${npc.name}！またね！`, reply: `うん！楽しんでね！`, eff: [3, 2, 10] }];
       if (npc.id === 'hana') {
         if (state.storyStep === 1) {
-          text = 'レンくん！今日は学園祭だよ！まずは教室5-AのHALLO PCでクイズに挑戦してみて！終わったらまた話そうね！';
-          choices = [{
-            renLine: 'わかったハナ！教室5-AのHALLO PCで全問正解してくるよ！',
-            reply: 'えへへ、応援してるね、レンくん！',
-            eff: [10, 8, 20],
-            action: () => { state.storyStep = 2; sfxQuest(); updateQuestUI(); showToast('💻 STEP 2: 教室5-AのHALLO PCでクイズに挑戦しよう！'); }
-          }];
-        } else if (state.storyStep === 6) {
-          state.kokuhakuCinematic = true;
-          if (state.bgmAuto) setBGMTrack(1);
-          text = 'レンくん…夕暮れと桜吹雪、すごくロマンチックだね。T.Koiさんに勝って、ここまで来てくれてありがとう…わたしに伝えたいことって、なあに？';
-          choices = [
-            { renLine: 'ハナ、大好きだ！これからもずっと、毎日いっしょに帰ろう！', reply: 'うん、レンくん！わたしも大好きだよ！ずっと一緒だよ！', eff: [25, 25, 200], action: () => triggerKokuhakuEnding() },
-            { renLine: 'ハナといる毎日が世界一幸せ！これからもずっとそばにいてほしい！', reply: 'えへへ、レンくんありがとう！もちろん、ずっとそばにいるよ！', eff: [25, 25, 200], action: () => triggerKokuhakuEnding() }
-          ];
+          text = 'ハローワールド学園祭へようこそ！まずは教室5-AのHALLO PCで6教科クイズに挑戦してみてね！';
+          choices = [{ renLine: 'わかったハナ！HALLO PCでクイズに挑戦してくるよ！', reply: '応援してるね！', eff: [10, 8, 20], action: () => { state.storyStep = 2; sfxQuest(); updateQuestUI(); } }];
+        } else if (state.storyStep === 8) {
+          state.kokuhakuCinematic = true; if (state.bgmAuto) setBGMTrack(8);
+          text = 'ここまで本当にありがとう…夕暮れの桜の下で、わたしに伝えたいことってなあに？';
+          choices = [{ renLine: 'ハナ、大好きだ！これからもずっと一緒にいよう！', reply: 'うん！わたしも大好きだよ！ずっと一緒だよ！', eff: [25, 25, 300], action: () => triggerKokuhakuEnding() }];
         }
       }
-
       state.dialogueOpen = true; updatePadVisibility();
       document.getElementById('interact-prompt').classList.add('hidden');
-      const av = document.getElementById('dlg-avatar');
-      av.textContent = npc.name[0]; av.style.backgroundColor = npc.accent;
+      const av = document.getElementById('dlg-avatar'); av.textContent = npc.name[0]; av.style.backgroundColor = npc.accent;
       document.getElementById('dlg-speaker').textContent = npc.name;
       document.getElementById('dlg-role').textContent = npc.role;
       document.getElementById('dlg-text').textContent = text;
-
-      // STRICT VOICE RULE: SPEAK ONLY WHEN ○ BUTTON IS PRESSED!
       VoiceManager.speak(text, npc.voice);
 
       const ch = document.getElementById('dlg-choices'); ch.innerHTML = '';
       choices.forEach(c => {
         const btn = document.createElement('button');
-        btn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-pink-500/35 border border-white/20 text-xs sm:text-sm font-black text-white cursor-pointer flex justify-between';
-        btn.innerHTML = `<span>🗣️ レン「${c.renLine}」</span><span class="text-pink-300">→</span>`;
+        btn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-pink-500/35 border border-white/20 text-xs font-black text-white cursor-pointer flex justify-between';
+        btn.innerHTML = `<span>🗣️ 「${c.renLine}」</span><span class="text-pink-300">→</span>`;
         btn.addEventListener('click', () => {
           if (c.eff) addStats(c.eff[0], c.eff[1], c.eff[2] || 0);
           closeDialogue();
@@ -1762,25 +1893,16 @@
       document.getElementById('dialogue-modal').classList.remove('hidden');
     }
 
-    function closeDialogue() {
-      state.dialogueOpen = false;
-      document.getElementById('dialogue-modal').classList.add('hidden');
-      updatePadVisibility();
-    }
+    function closeDialogue() { state.dialogueOpen = false; document.getElementById('dialogue-modal').classList.add('hidden'); updatePadVisibility(); }
 
     function triggerKokuhakuEnding() {
-      state.storyStep = 7; updateQuestUI(); sfxChime();
-      for (let i = 0; i < 8; i++) {
-        setTimeout(() => {
-          spawnBurst(new THREE.Vector3((Math.random() - 0.5) * 28, 16 + Math.random() * 10, -82 + (Math.random() - 0.5) * 16), [0xf472b6, 0x38bdf8, 0xfacc15, 0xa855f7][i % 4], 30);
-          sfxFirework();
-        }, i * 400);
-      }
+      state.storyStep = 9; updateQuestUI(); sfxChime();
+      for (let i = 0; i < 8; i++) setTimeout(() => { spawnBurst(new THREE.Vector3((Math.random() - 0.5) * 28, 16 + Math.random() * 10, -90), [0xf472b6, 0x38bdf8, 0xfacc15, 0xa855f7][i % 4], 30); sfxFirework(); }, i * 380);
       setTimeout(() => {
         document.getElementById('end-love').textContent = state.love;
         document.getElementById('end-courage').textContent = state.courage;
         document.getElementById('ending-modal').classList.remove('hidden');
-      }, 2400);
+      }, 2200);
     }
 
     function spawnBurst(pos, color, count = 16) {
@@ -1794,7 +1916,7 @@
     let toastT = null;
     function showToast(msg) {
       const b = document.getElementById('toast-box'); b.textContent = msg; b.classList.remove('hidden');
-      clearTimeout(toastT); toastT = setTimeout(() => b.classList.add('hidden'), 3400);
+      clearTimeout(toastT); toastT = setTimeout(() => b.classList.add('hidden'), 3200);
     }
 
     function popText(text, color = '#f9a8d4') {
@@ -1814,10 +1936,10 @@
       state.timeMode = idx % TIME_MODES.length;
       const m = TIME_MODES[state.timeMode];
       scene.background = new THREE.Color(m.sky);
-      scene.fog = new THREE.FogExp2(m.fog, m.night ? 0.0085 : 0.005);
+      scene.fog = new THREE.FogExp2(m.fog, m.night ? 0.0075 : 0.004);
       sunLight.color.setHex(m.sun); sunLight.intensity = m.sunI; sunLight.position.set(...m.sunP);
       hemiLight.color.setHex(m.hemiS); hemiLight.groundColor.setHex(m.hemiG);
-      lampLights.forEach(l => l.intensity = m.night ? 2.4 : 0);
+      lampLights.forEach(l => l.intensity = m.night ? 2.5 : 0);
       fireflies.forEach(f => f.mesh.visible = m.night);
       document.getElementById('btn-time').textContent = m.label;
     }
@@ -1827,35 +1949,17 @@
       document.getElementById('ps5-overlay').classList.toggle('hidden-pad', !show);
     }
 
-    function updatePS5Labels() {
-      const isTk = state.mode === 'tekken';
-      document.getElementById('ps5-sq-hint').textContent     = isTk ? 'パンチ' : 'ガイド';
-      document.getElementById('ps5-tri-hint').textContent    = isTk ? 'キック' : 'チャイム';
-      document.getElementById('ps5-circle-hint').textContent = isTk ? '必殺技' : 'はなす';
-      document.getElementById('ps5-cross-hint').textContent  = 'ジャンプ';
-      document.getElementById('ps5-l1-hint').textContent     = isTk ? 'ガード' : '時間';
-      document.getElementById('ps5-r1-hint').textContent     = isTk ? 'ガード' : 'ダッシュ';
-    }
-
-    function triggerJump() {
+    function triggerJump(p) {
       if (state.dialogueOpen || state.uiModalOpen || !state.started) return;
-      if (state.mode === 'tekken') {
-        if (tk.p1Y <= 0.25) { tk.p1Vy = 11.5; sfxJump(); }
-        return;
-      }
-      if (phys.jumpsLeft > 0) {
-        phys.vel.y = phys.jumpsLeft === 2 ? 11.2 : 9.8;
-        phys.onGround = false; phys.jumpsLeft--; sfxJump();
+      if (state.mode === 'tekken') { if (p.id === 0 && tk.p1Y <= 0.25) { tk.p1Vy = 11.5; sfxJump(); } return; }
+      if (p.jumpsLeft > 0) {
+        const boost = p.vehicle ? p.vehicle.jumpBoost : 1.0;
+        p.vel.y = (p.jumpsLeft === 2 ? 11.2 : 9.8) * boost;
+        p.onGround = false; p.jumpsLeft--; sfxJump();
       }
     }
 
-    function triggerDash() {
-      if (state.dialogueOpen || state.uiModalOpen || !state.started || state.mode === 'tekken' || state.dashCooldown > 0) return;
-      state.dashTimer = 0.24; state.dashCooldown = 0.65;
-      sfxDash(); spawnBurst(phys.pos.clone().add(new THREE.Vector3(0, 1, 0)), 0x38bdf8, 10);
-    }
-
-    function triggerInteract() {
+    function triggerInteract(p = players[0]) {
       if (state.dialogueOpen || state.uiModalOpen || !state.started) return;
       if (state.mode === 'tekken') { tekkenP1Attack('special'); return; }
       if (state.nearbyInteract && state.nearbyInteract.type === 'spot') {
@@ -1863,46 +1967,30 @@
         if (id === 'hallo_pc') openQuizSubjectMenu(true);
         else if (id === 'tekken_ring') openTekkenSelectMenu();
         else if (id === 'athletics_gate') startAthleticsMode();
-        else if (id === 'piano') { sfxChime(); if (state.bgmAuto) setBGMTrack(0); addStats(8, 5, 20); showToast('🎹 桜色の初恋をかなでたよ！'); }
-        else if (id === 'charm_greenhouse') {
-          state.charmGreenhouse = true; sfxQuest(); addStats(12, 8, 30);
-          popText('🌸 桜ガラス温室のお守りゲット！', '#f472b6');
-          checkStep4Complete();
-        } else if (id === 'charm_shrine') {
-          state.charmShrine = true; sfxChime(); addStats(12, 10, 30);
-          popText('🔔 神社のお守りゲット！', '#facc15');
-          checkStep4Complete();
-        }
+        else if (id === 'soccer_start') startSoccerEvent();
+        else if (id === 'hideseek_start') startHideSeekEvent();
+        else if (id === 'haunted_start') startHauntedEvent();
+        else if (id === 'piano') { sfxChime(); if (state.bgmAuto) setBGMTrack(0); addStats(8, 5, 20); }
         return;
       }
-      if (state.nearbyInteract && state.nearbyInteract.type === 'npc') {
-        openDialogueForNPC(state.nearbyInteract.npc);
-      }
-    }
-
-    function checkStep4Complete() {
-      if (state.storyStep === 4 && state.charmGreenhouse && state.charmShrine) {
-        state.storyStep = 5; updateQuestUI();
-        showToast('🥊 STEP 5: 体育館の鉄拳リングで最終ボス・T.Koiに勝利しよう！');
-      } else updateQuestUI();
+      if (state.nearbyInteract && state.nearbyInteract.type === 'npc') openDialogueForNPC(state.nearbyInteract.npc);
     }
 
     function drawMinimap() {
       const c = document.getElementById('minimap'), ctx = c.getContext('2d'), w = c.width, h = c.height;
-      const toM = (x, z) => [w / 2 + (x / 140) * (w / 2), h / 2 + (z / 140) * (h / 2)];
+      const toM = (x, z) => [w / 2 + (x / 180) * (w / 2), h / 2 + (z / 180) * (h / 2)];
       ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#fef08a'; ctx.fillRect(...toM(-16, -43), 15, 9);
-      ctx.fillStyle = '#3b82f6'; ctx.fillRect(...toM(-65, -46), 14, 12);
-      ctx.fillStyle = '#ec4899'; ctx.fillRect(...toM(35, -43), 12, 9);
-      ctx.fillStyle = '#f97316'; ctx.fillRect(...toM(-61, 8), 11, 8);
-      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(...toM(48, 18), 5.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#22c55e'; ctx.fillRect(...toM(72, 7), 10, 9);
-      ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(...toM(0, -84), 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(...toM(-16, -43), 13, 8);
+      ctx.fillStyle = '#3b82f6'; ctx.fillRect(...toM(-69, -46), 12, 10);
+      ctx.fillStyle = '#7e22ce'; ctx.fillRect(...toM(-129, -49), 12, 10);
+      ctx.fillStyle = '#16a34a'; ctx.fillRect(...toM(-18, 60), 14, 18);
+      ctx.fillStyle = '#14532d'; ctx.fillRect(...toM(82, -108), 18, 18);
+      ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(...toM(0, -92), 4.5, 0, Math.PI * 2); ctx.fill();
       const targ = getTrackedTarget();
-      if (targ) { ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(...toM(targ.x, targ.z), 4.5, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(...toM(bossRig.root.position.x, bossRig.root.position.z), 3.8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(...toM(phys.pos.x, phys.pos.z), 4.2, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (targ) { ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(...toM(targ.x, targ.z), 4.2, 0, Math.PI * 2); ctx.fill(); }
+      if (state.is2P) { ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(...toM(players[1].pos.x, players[1].pos.z), 3.8, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(...toM(players[0].pos.x, players[0].pos.z), 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
     }
 
     function bindStick(base, thumb, cb) {
@@ -1928,21 +2016,24 @@
     }
 
     function setupInputs() {
+      // Title Screen 1P / 2P Toggle
+      const m1 = document.getElementById('mode-1p'), m2 = document.getElementById('mode-2p');
+      m1.addEventListener('click', () => { state.is2P = false; m1.className = 'p-3 rounded-2xl border-2 border-sky-400 bg-sky-500/35 text-left cursor-pointer'; m2.className = 'p-3 rounded-2xl border-2 border-white/20 bg-white/10 text-left cursor-pointer'; });
+      m2.addEventListener('click', () => { state.is2P = true; m2.className = 'p-3 rounded-2xl border-2 border-pink-400 bg-pink-500/35 text-left cursor-pointer'; m1.className = 'p-3 rounded-2xl border-2 border-white/20 bg-white/10 text-left cursor-pointer'; });
+
       window.addEventListener('keydown', e => {
         keys[e.code] = true;
-        if (e.code === 'Escape') {
-          if (state.uiModalOpen) closeUIModal();
-          else if (state.dialogueOpen) closeDialogue();
-          return;
-        }
+        if (e.code === 'Escape') { if (state.uiModalOpen) closeUIModal(); else if (state.dialogueOpen) closeDialogue(); return; }
         if (state.uiModalOpen || state.dialogueOpen) return;
-        if (e.code === 'Space') triggerJump();
-        if (e.code === 'KeyJ') { if (state.mode === 'tekken') tekkenP1Attack('punch'); }
-        if (e.code === 'KeyK') { if (state.mode === 'tekken') tekkenP1Attack('kick'); }
-        if (e.code === 'KeyL') { if (state.mode === 'tekken') tekkenP1Attack('special'); }
-        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerDash();
-        if (e.code === 'KeyE' || e.code === 'Enter') triggerInteract();
+        if (e.code === 'Space') triggerJump(players[0]);
+        if (e.code === 'KeyQ') toggleVehicleForPlayer(players[0]);
+        if (e.code === 'Slash') toggleVehicleForPlayer(players[1]);
+        if (e.code === 'ShiftRight' && state.is2P) triggerJump(players[1]);
+        if (e.code === 'KeyE') triggerInteract(players[0]);
         if (e.code === 'KeyF') sfxChime();
+        if (e.code === 'KeyJ' && state.mode === 'tekken') tekkenP1Attack('punch');
+        if (e.code === 'KeyK' && state.mode === 'tekken') tekkenP1Attack('kick');
+        if (e.code === 'KeyL' && state.mode === 'tekken') tekkenP1Attack('special');
       });
       window.addEventListener('keyup', e => keys[e.code] = false);
 
@@ -1950,63 +2041,112 @@
       bindStick(document.getElementById('ps5-right-stick'), document.getElementById('ps5-right-thumb'), (x, y) => { touch.rx = x; touch.ry = y; });
       bindBtn('ps5-l1', () => { if (state.mode === 'tekken') touch.sprint = true; else applyTimeMode(state.timeMode + 1); }, () => { if (state.mode === 'tekken') touch.sprint = false; });
       bindBtn('ps5-l2', () => touch.sprint = true, () => touch.sprint = false);
-      bindBtn('ps5-r1', () => { if (state.mode === 'tekken') touch.sprint = true; else triggerDash(); }, () => { if (state.mode === 'tekken') touch.sprint = false; });
+      bindBtn('ps5-r1', () => { if (state.mode === 'tekken') touch.sprint = true; else { players[0].dashT = 0.24; sfxDash(); } }, () => { if (state.mode === 'tekken') touch.sprint = false; });
       bindBtn('ps5-r2', () => touch.sprint = true, () => touch.sprint = false);
-      bindBtn('ps5-triangle', () => { if (state.mode === 'tekken') tekkenP1Attack('kick'); else sfxChime(); });
-      bindBtn('ps5-circle', () => triggerInteract());
-      bindBtn('ps5-cross', () => triggerJump());
+      bindBtn('ps5-triangle', () => { if (state.mode === 'tekken') tekkenP1Attack('kick'); else toggleVehicleForPlayer(players[0]); });
+      bindBtn('ps5-circle', () => triggerInteract(players[0]));
+      bindBtn('ps5-cross', () => triggerJump(players[0]));
       bindBtn('ps5-square', () => {
         if (state.mode === 'tekken') tekkenP1Attack('punch');
-        else { state.guideExpanded = !state.guideExpanded; document.getElementById('story-guide-list').classList.toggle('hidden', !state.guideExpanded); }
+        else if (players[0].pos.distanceTo(ballPhys.pos) < 3.2) {
+          ballPhys.vel.addScaledVector(ballPhys.pos.clone().sub(players[0].pos).setY(0).normalize(), 22); sfxJump();
+        }
       });
 
       const c = document.getElementById('canvas-container');
-      c.addEventListener('mousedown', e => { cam.drag = true; cam.lx = e.clientX; cam.ly = e.clientY; });
-      window.addEventListener('mouseup', () => cam.drag = false);
+      c.addEventListener('mousedown', e => { dragCam.active = true; dragCam.lx = e.clientX; dragCam.ly = e.clientY; });
+      window.addEventListener('mouseup', () => dragCam.active = false);
       window.addEventListener('mousemove', e => {
-        if (!cam.drag || state.dialogueOpen || state.uiModalOpen || state.mode === 'tekken') return;
-        cam.yaw -= (e.clientX - cam.lx) * 0.006;
-        cam.pitch = Math.max(0.12, Math.min(1.05, cam.pitch + (e.clientY - cam.ly) * 0.005));
-        cam.lx = e.clientX; cam.ly = e.clientY;
+        if (!dragCam.active || state.dialogueOpen || state.uiModalOpen || state.mode === 'tekken') return;
+        players[0].yaw -= (e.clientX - dragCam.lx) * 0.006;
+        players[0].pitch = Math.max(0.12, Math.min(1.05, players[0].pitch + (e.clientY - dragCam.ly) * 0.005));
+        dragCam.lx = e.clientX; dragCam.ly = e.clientY;
       });
 
       document.getElementById('btn-start-game').addEventListener('click', () => {
-        getAudio(); VoiceManager.unlock(); state.started = true;
+        getAudio(); VoiceManager.unlock();
+        state.p1Char = document.getElementById('sel-p1-char').value;
+        state.p2Char = document.getElementById('sel-p2-char').value;
+        state.started = true;
+        spawnPlayers();
         document.getElementById('start-modal').classList.add('hidden');
+        document.getElementById('split-divider').classList.toggle('hidden', !state.is2P);
+        document.getElementById('p1-split-hud').classList.toggle('hidden', !state.is2P);
+        document.getElementById('p2-split-hud').classList.toggle('hidden', !state.is2P);
+        document.getElementById('gp-hud-badge').textContent = state.is2P ? '🎮 2P分割' : '🎮 1P';
         updatePadVisibility(); updateQuestUI(); setBGMTrack(0);
-        showToast('🌸 ハローワールド by T.Koi スタート！');
+        showToast(state.is2P ? '👥 2Pマルチプレイ分割画面スタート！' : '🌸 ハローワールド by T.Koi スタート！');
       });
-      document.getElementById('btn-minigame-hub').addEventListener('click', openMinigameHub);
-      document.getElementById('btn-toggle-guide').addEventListener('click', () => {
-        state.guideExpanded = !state.guideExpanded;
-        document.getElementById('story-guide-list').classList.toggle('hidden', !state.guideExpanded);
-      });
+
+      document.getElementById('btn-event-hub').addEventListener('click', openEventHub);
+      document.getElementById('btn-toggle-guide').addEventListener('click', () => { state.guideExpanded = !state.guideExpanded; document.getElementById('story-guide-list').classList.toggle('hidden', !state.guideExpanded); });
       document.getElementById('btn-bgm-menu').addEventListener('click', () => document.getElementById('bgm-panel').classList.toggle('hidden'));
-      document.getElementById('btn-bgm-auto').addEventListener('click', e => {
-        state.bgmAuto = !state.bgmAuto;
-        e.target.textContent = state.bgmAuto ? '自動: ON' : '自動: OFF';
-      });
-      document.getElementById('btn-bgm-mute').addEventListener('click', e => {
-        state.bgmMuted = !state.bgmMuted;
-        e.target.textContent = state.bgmMuted ? '🔇' : '🔊';
-      });
+      document.getElementById('btn-bgm-auto').addEventListener('click', e => { state.bgmAuto = !state.bgmAuto; e.target.textContent = state.bgmAuto ? '自動: ON' : '自動: OFF'; });
+      document.getElementById('btn-bgm-mute').addEventListener('click', e => { state.bgmMuted = !state.bgmMuted; e.target.textContent = state.bgmMuted ? '🔇' : '🔊'; });
       document.getElementById('btn-time').addEventListener('click', () => applyTimeMode(state.timeMode + 1));
       document.getElementById('btn-toggle-pad').addEventListener('click', () => { touch.padVisible = !touch.padVisible; updatePadVisibility(); });
       document.getElementById('ui-modal-close').addEventListener('click', closeUIModal);
+      document.getElementById('btn-ev-exit').addEventListener('click', exitAllEvents);
       document.getElementById('btn-tk-exit').addEventListener('click', exitTekkenMatch);
-      document.getElementById('btn-ath-exit').addEventListener('click', exitAthleticsMode);
       document.getElementById('btn-free-roam').addEventListener('click', () => { state.kokuhakuCinematic = false; document.getElementById('ending-modal').classList.add('hidden'); });
       document.getElementById('dlg-close').addEventListener('click', closeDialogue);
-      document.getElementById('btn-interact-quick').addEventListener('click', triggerInteract);
-      window.addEventListener('gamepadconnected', () => { document.getElementById('gamepad-text').textContent = '🎮 DualSense!'; });
+      document.getElementById('btn-interact-quick').addEventListener('click', () => triggerInteract(players[0]));
     }
 
     // =========================================================================
-    // 11. MAIN 60FPS LOOP (NEVER FREEZES — UI MODALS SIMPLY PAUSE MOVEMENT!)
+    // 11. PLAYER PHYSICS, 2P SPLIT-SCREEN RENDERER & MAIN 60FPS LOOP
     // =========================================================================
+    function updatePlayerPhysics(p, ix, iz, sprint, dt, t) {
+      if (p.dashT > 0) p.dashT -= dt;
+      let speed = p.vehicle ? p.vehicle.maxSpeed : (sprint ? 16.5 : 11.5);
+      if (p.dashT > 0) speed = 26.0;
+      let moveNorm = 0;
+      const len = Math.hypot(ix, iz);
+      if (len > 0.05 || p.dashT > 0) {
+        let wx, wz;
+        if (p.dashT > 0 && len <= 0.05) { wx = Math.sin(p.facing); wz = Math.cos(p.facing); }
+        else { ix /= Math.max(1, len); iz /= Math.max(1, len); wx = ix * Math.cos(p.yaw) + iz * Math.sin(p.yaw); wz = -ix * Math.sin(p.yaw) + iz * Math.cos(p.yaw); }
+        const nx = Math.max(-225, Math.min(225, p.pos.x + wx * speed * dt));
+        const nz = Math.max(-225, Math.min(225, p.pos.z + wz * speed * dt));
+        let bx = false, bz = false;
+        for (const c of colliders) {
+          if (p.pos.y < c.maxY) {
+            if (nx > c.minX && nx < c.maxX && p.pos.z > c.minZ && p.pos.z < c.maxZ) bx = true;
+            if (p.pos.x > c.minX && p.pos.x < c.maxX && nz > c.minZ && nz < c.maxZ) bz = true;
+          }
+        }
+        if (!bx) p.pos.x = nx; if (!bz) p.pos.z = nz;
+        const targ = Math.atan2(wx, wz); let diff = targ - p.facing;
+        while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
+        p.facing += diff * Math.min(1, dt * (p.vehicle ? 8 : 14));
+        moveNorm = sprint ? 1.0 : 0.75;
+        p.speedKmh = Math.round(speed * 2.2);
+      } else { p.speedKmh = 0; }
+
+      let groundY = 0;
+      for (const pl of platforms) {
+        if (p.pos.x > pl.minX && p.pos.x < pl.maxX && p.pos.z > pl.minZ && p.pos.z < pl.maxZ && p.pos.y >= pl.topY - 0.9) groundY = Math.max(groundY, pl.topY);
+      }
+      p.vel.y -= 25 * dt; p.pos.y += p.vel.y * dt;
+      if (p.pos.y <= groundY) { p.pos.y = groundY; p.vel.y = 0; p.onGround = true; p.jumpsLeft = 2; }
+
+      bouncePads.forEach(bp => {
+        if (p.pos.distanceTo(bp.pos) < 1.8 && p.vel.y <= 1) { p.vel.y = bp.power; p.onGround = false; p.jumpsLeft = 1; sfxBounce(); }
+      });
+
+      if (p.vehicle) {
+        p.vehicle.pos.set(p.pos.x, p.pos.y, p.pos.z);
+        p.vehicle.mesh.rotation.y = p.facing;
+      }
+      p.rig.root.position.copy(p.pos);
+      p.rig.root.rotation.y = p.facing;
+      animateRig(p.rig, moveNorm, t, !p.onGround, p.dashT > 0, p.vehicle ? p.vehicle.type : null);
+    }
+
     function init() {
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 380);
+      camera1 = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 460);
+      camera2 = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 460);
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -2014,249 +2154,239 @@
       document.getElementById('canvas-container').appendChild(renderer.domElement);
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-      hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x65a34e, 0.75); scene.add(hemiLight);
+      hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x5c9e48, 0.75); scene.add(hemiLight);
       sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
       sunLight.castShadow = true; sunLight.shadow.mapSize.set(1024, 1024);
-      sunLight.shadow.camera.left = -110; sunLight.shadow.camera.right = 110; sunLight.shadow.camera.top = 110; sunLight.shadow.camera.bottom = -110;
+      sunLight.shadow.camera.left = -140; sunLight.shadow.camera.right = 140; sunLight.shadow.camera.top = 140; sunLight.shadow.camera.bottom = -140;
       scene.add(sunLight);
 
-      buildWorld(); buildCharacters(); applyTimeMode(1); renderBGMList(); setupInputs();
+      buildWorld(); buildNPCs(); spawnPlayers(); applyTimeMode(1); renderBGMList(); setupInputs();
 
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
-      });
+      window.addEventListener('resize', () => { renderer.setSize(window.innerWidth, window.innerHeight); });
 
       const clock = new THREE.Clock();
       function loop() {
         requestAnimationFrame(loop);
         const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-
-        if (state.dashCooldown > 0) state.dashCooldown -= dt;
-        if (state.dashTimer > 0) state.dashTimer -= dt;
         if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 1.8);
 
-        // Moving Platforms & Sweepers Animation
+        // Live PS5 DualSense Gamepad Detection (1P & 2P)
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        const gp1 = pads[0], gp2 = pads[1];
+        if (!state.started) {
+          document.getElementById('title-gp1').textContent = gp1 ? '1P: PS5接続済 ✅' : '1P: キーボード/タッチ';
+          document.getElementById('title-gp2').textContent = gp2 ? '2P: PS5接続済 ✅' : '2P: 矢印キー';
+        }
+
+        // Moving Platforms & Sweepers
         movingPlatforms.forEach(mp => {
           const v = mp.base + Math.sin(t * mp.speed) * mp.amp;
-          if (mp.axis === 'x') {
-            mp.p.mesh.position.x = v;
-            mp.p.minX = v - mp.w / 2 - 0.25; mp.p.maxX = v + mp.w / 2 + 0.25;
-          } else {
-            mp.p.mesh.position.y = v - 0.3; mp.p.topY = v;
-          }
+          if (mp.axis === 'x') { mp.p.mesh.position.x = v; mp.p.minX = v - mp.w / 2 - 0.25; mp.p.maxX = v + mp.w / 2 + 0.25; }
+          else { mp.p.mesh.position.y = v - 0.3; mp.p.topY = v; }
         });
         sweepers.forEach(sw => {
           sw.mesh.rotation.y += sw.speed * dt;
-          if (ath.active && phys.pos.distanceTo(sw.center) < 3.4 && Math.abs(phys.pos.y - sw.center.y) < 1.0) {
-            phys.vel.y = 8; phys.pos.z -= 2.2; sfxHit();
-          }
+          if (ath.active && players[0].pos.distanceTo(sw.center) < 3.4 && Math.abs(players[0].pos.y - sw.center.y) < 1.0) { players[0].vel.y = 8; players[0].pos.z -= 2.2; sfxHit(); }
         });
-
-        // Physical PS5 DualSense Gamepad Polling
-        const pad = navigator.getGamepads ? navigator.getGamepads()[0] : null;
-        let gpX = 0, gpY = 0, gpSprint = false;
-        if (pad && !state.uiModalOpen && !state.dialogueOpen) {
-          gpX = Math.abs(pad.axes[0]) > 0.16 ? pad.axes[0] : 0; gpY = Math.abs(pad.axes[1]) > 0.16 ? pad.axes[1] : 0;
-          const rx = Math.abs(pad.axes[2]) > 0.16 ? pad.axes[2] : 0, ry = Math.abs(pad.axes[3]) > 0.16 ? pad.axes[3] : 0;
-          cam.yaw -= rx * 2.4 * dt; cam.pitch = Math.max(0.12, Math.min(1.05, cam.pitch + ry * 1.5 * dt));
-          gpSprint = pad.buttons[6]?.pressed || pad.buttons[7]?.pressed;
-          if (pad.buttons[0]?.pressed && !prevGP.cross) triggerJump();
-          if (pad.buttons[1]?.pressed && !prevGP.circle) triggerInteract();
-          if (pad.buttons[2]?.pressed && !prevGP.square && state.mode === 'tekken') tekkenP1Attack('punch');
-          if (pad.buttons[3]?.pressed && !prevGP.tri && state.mode === 'tekken') tekkenP1Attack('kick');
-          if (pad.buttons[5]?.pressed && !prevGP.r1) triggerDash();
-          prevGP.cross = pad.buttons[0]?.pressed; prevGP.circle = pad.buttons[1]?.pressed;
-          prevGP.square = pad.buttons[2]?.pressed; prevGP.tri = pad.buttons[3]?.pressed; prevGP.r1 = pad.buttons[5]?.pressed;
-        }
 
         if (state.mode === 'tekken') {
           updateTekken(dt, t);
         } else {
-          if (Math.abs(touch.rx) > 0.06 || Math.abs(touch.ry) > 0.06) {
-            cam.yaw -= touch.rx * 2.5 * dt; cam.pitch = Math.max(0.12, Math.min(1.05, cam.pitch + touch.ry * 1.6 * dt));
-          }
-
-          // Explore & Athletics Movement (Paused cleanly when uiModalOpen or dialogueOpen)
           if (state.started && !state.dialogueOpen && !state.uiModalOpen) {
-            let ix = gpX + touch.lx, iz = gpY + touch.ly;
-            if (keys['KeyW'] || keys['ArrowUp']) iz -= 1; if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
-            if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1; if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
-
-            const sprint = gpSprint || touch.sprint;
-            let speed = sprint ? 16.2 : 11.2;
-            if (state.dashTimer > 0) speed = 26.0;
-
-            let moveNorm = 0; const len = Math.hypot(ix, iz);
-            if (len > 0.05 || state.dashTimer > 0) {
-              let wx, wz;
-              if (state.dashTimer > 0 && len <= 0.05) { wx = Math.sin(phys.facing); wz = Math.cos(phys.facing); }
-              else { ix /= Math.max(1, len); iz /= Math.max(1, len); wx = ix * Math.cos(cam.yaw) + iz * Math.sin(cam.yaw); wz = -ix * Math.sin(cam.yaw) + iz * Math.cos(cam.yaw); }
-              const nx = Math.max(-145, Math.min(145, phys.pos.x + wx * speed * dt));
-              const nz = Math.max(-145, Math.min(145, phys.pos.z + wz * speed * dt));
-              let bx = false, bz = false;
-              for (const c of colliders) {
-                if (phys.pos.y < c.maxY) {
-                  if (nx > c.minX && nx < c.maxX && phys.pos.z > c.minZ && phys.pos.z < c.maxZ) bx = true;
-                  if (phys.pos.x > c.minX && phys.pos.x < c.maxX && nz > c.minZ && nz < c.maxZ) bz = true;
-                }
-              }
-              if (!bx) phys.pos.x = nx; if (!bz) phys.pos.z = nz;
-              const targ = Math.atan2(wx, wz); let diff = targ - phys.facing;
-              while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
-              phys.facing += diff * Math.min(1, dt * 14);
-              moveNorm = sprint ? 1.0 : 0.7;
+            // P1 Input (WASD + Touch + Gamepad 1)
+            let p1x = touch.lx, p1z = touch.ly, p1Sp = touch.sprint || !!keys['ShiftLeft'];
+            if (keys['KeyW']) p1z -= 1; if (keys['KeyS']) p1z += 1; if (keys['KeyA']) p1x -= 1; if (keys['KeyD']) p1x += 1;
+            if (gp1) {
+              if (Math.abs(gp1.axes[0]) > 0.16) p1x += gp1.axes[0]; if (Math.abs(gp1.axes[1]) > 0.16) p1z += gp1.axes[1];
+              if (Math.abs(gp1.axes[2]) > 0.16) players[0].yaw -= gp1.axes[2] * 2.4 * dt;
+              p1Sp = p1Sp || gp1.buttons[6]?.pressed || gp1.buttons[7]?.pressed;
+              if (gp1.buttons[0]?.pressed && !prevGP[0].x) triggerJump(players[0]);
+              if (gp1.buttons[1]?.pressed && !prevGP[0].o) triggerInteract(players[0]);
+              if (gp1.buttons[3]?.pressed && !prevGP[0].t) toggleVehicleForPlayer(players[0]);
+              prevGP[0].x = gp1.buttons[0]?.pressed; prevGP[0].o = gp1.buttons[1]?.pressed; prevGP[0].t = gp1.buttons[3]?.pressed;
             }
-
-            let groundY = 0;
-            for (const p of platforms) {
-              if (phys.pos.x > p.minX && phys.pos.x < p.maxX && phys.pos.z > p.minZ && phys.pos.z < p.maxZ && phys.pos.y >= p.topY - 0.9) {
-                groundY = Math.max(groundY, p.topY);
-              }
+            if (Math.abs(touch.rx) > 0.06 || Math.abs(touch.ry) > 0.06) {
+              players[0].yaw -= touch.rx * 2.4 * dt; players[0].pitch = Math.max(0.12, Math.min(1.05, players[0].pitch + touch.ry * 1.5 * dt));
             }
-            phys.vel.y -= 25 * dt; phys.pos.y += phys.vel.y * dt;
-            if (phys.pos.y <= groundY) { phys.pos.y = groundY; phys.vel.y = 0; phys.onGround = true; phys.jumpsLeft = 2; }
+            updatePlayerPhysics(players[0], p1x, p1z, p1Sp, dt, t);
+            document.getElementById('p1-hud-spd').textContent = players[0].speedKmh;
 
-            // Bounce Pads
-            bouncePads.forEach(bp => {
-              if (phys.pos.distanceTo(bp.pos) < 1.8 && phys.vel.y <= 1) {
-                phys.vel.y = bp.power; phys.onGround = false; phys.jumpsLeft = 1; sfxBounce();
-                spawnBurst(bp.pos, 0x22d3ee, 14);
+            // P2 Input (Arrows + Gamepad 2)
+            if (state.is2P) {
+              let p2x = 0, p2z = 0, p2Sp = false;
+              if (keys['ArrowUp']) p2z -= 1; if (keys['ArrowDown']) p2z += 1; if (keys['ArrowLeft']) p2x -= 1; if (keys['ArrowRight']) p2x += 1;
+              if (gp2) {
+                if (Math.abs(gp2.axes[0]) > 0.16) p2x += gp2.axes[0]; if (Math.abs(gp2.axes[1]) > 0.16) p2z += gp2.axes[1];
+                if (Math.abs(gp2.axes[2]) > 0.16) players[1].yaw -= gp2.axes[2] * 2.4 * dt;
+                p2Sp = gp2.buttons[6]?.pressed || gp2.buttons[7]?.pressed;
+                if (gp2.buttons[0]?.pressed && !prevGP[1].x) triggerJump(players[1]);
+                if (gp2.buttons[3]?.pressed && !prevGP[1].t) toggleVehicleForPlayer(players[1]);
+                prevGP[1].x = gp2.buttons[0]?.pressed; prevGP[1].t = gp2.buttons[3]?.pressed;
               }
-            });
-
-            // Athletics Mode Checks
-            if (ath.active && !ath.finished) {
-              ath.timer += dt;
-              document.getElementById('ath-timer').textContent = `${ath.timer.toFixed(1)}s`;
-              athCheckpoints.forEach(cp => {
-                if (cp.n > ath.cp && phys.pos.distanceTo(cp.pos) < 3.5) {
-                  ath.cp = cp.n; ath.respawn.copy(cp.pos);
-                  document.getElementById('ath-cp').textContent = ath.cp;
-                  sfxPickup(); popText(`🚩 チェックポイント ${ath.cp}!`, '#34d399');
-                }
-              });
-              athStars.forEach(s => {
-                if (!s.got && phys.pos.distanceTo(s.mesh.position) < 2.2) {
-                  s.got = true; s.mesh.visible = false; ath.stars++;
-                  document.getElementById('ath-stars').textContent = ath.stars; sfxPickup();
-                }
-              });
-              if (phys.pos.y < 1.2) {
-                phys.pos.copy(ath.respawn); phys.vel.set(0, 0, 0);
-                popText('🔄 チェックポイントへ復帰！', '#38bdf8');
-              }
-              if (phys.pos.distanceTo(athGoalPos) < 4.0) {
-                ath.finished = true; sfxFirework();
-                const rank = ath.timer < 35 ? 'S' : ath.timer < 55 ? 'A' : 'B';
-                addStats(15, 20, 150);
-                if (state.storyStep === 3) { state.storyStep = 4; updateQuestUI(); }
-                spawnBurst(athGoalPos, 0xfacc15, 32);
-                openUIModal('🏆 スカイライン・アスレチック ゴール!!', (body) => {
-                  body.innerHTML = `
-                    <div class="text-center space-y-2 py-2">
-                      <div class="text-4xl font-black text-amber-300">RANK ${rank}!!</div>
-                      <div class="text-sm font-bold text-white">タイム: ${ath.timer.toFixed(1)}秒 • ⭐ ${ath.stars}/5 • 🪙 +150 コイン</div>
-                      <div class="flex gap-2 justify-center pt-2">
-                        <button id="ath-again" class="px-4 py-2 rounded-xl bg-emerald-500/60 text-white font-black text-xs cursor-pointer">🔄 もう一度</button>
-                        <button id="ath-done"  class="px-4 py-2 rounded-xl bg-sky-500/60 text-white font-black text-xs cursor-pointer">🏫 学園へ戻る</button>
-                      </div>
-                    </div>
-                  `;
-                  body.querySelector('#ath-again').addEventListener('click', () => { closeUIModal(); startAthleticsMode(); });
-                  body.querySelector('#ath-done').addEventListener('click', () => { closeUIModal(); exitAthleticsMode(); });
-                });
-              }
+              updatePlayerPhysics(players[1], p2x, p2z, p2Sp, dt, t);
+              document.getElementById('p2-hud-spd').textContent = players[1].speedKmh;
             }
-
-            playerRig.root.position.copy(phys.pos); playerRig.root.rotation.y = phys.facing;
-            animateRig(playerRig, moveNorm, t, !phys.onGround, state.dashTimer > 0);
           }
 
-          // Enterable Buildings Roof Clearance & Dynamic Romantic Auto BGM
-          let insideBuilding = null;
-          enterableBuildings.forEach(b => {
-            const isIn = phys.pos.x > b.minX && phys.pos.x < b.maxX && phys.pos.z > b.minZ && phys.pos.z < b.maxZ;
-            b.roofMesh.visible = !isIn;
-            if (isIn) insideBuilding = b;
-          });
-          let zName = ath.active ? '🏃‍♂️ スカイライン・アスレチック' : (insideBuilding ? insideBuilding.name : '🌸 さくら広場');
-          let autoTrack = 0;
-          if (ath.active) autoTrack = 6;
-          else if (state.kokuhakuCinematic || state.storyStep === 6) autoTrack = 1;
-          else if (state.timeMode === 2) autoTrack = 1;
-          else if (state.timeMode === 3) autoTrack = 2;
-          else if (insideBuilding) autoTrack = insideBuilding.name.includes('カフェ') ? 4 : 5;
-          else if (phys.pos.z < -62) { zName = '🌸 伝説の告白桜'; autoTrack = 0; }
-          else if (phys.pos.x > 35 && phys.pos.z > 0) { zName = '🌿 ボタニカル庭園＆鯉の池'; autoTrack = 4; }
-          else autoTrack = 3;
-          document.getElementById('zone-badge').textContent = zName;
-          if (state.started && state.bgmAuto && state.bgmTrack !== autoTrack) setBGMTrack(autoTrack);
-
-          // Stars & Soccer Ball
-          starMeshes.forEach(s => {
-            if (s.got) return;
-            s.mesh.rotation.y = t * 2.2;
-            if (phys.pos.distanceTo(s.mesh.position) < 2.2) {
-              s.got = true; scene.remove(s.mesh); state.stars++; sfxPickup();
-              document.getElementById('val-stars').textContent = state.stars;
-              popText(`⭐ スター ${state.stars}/10！`, '#facc15');
+          // Soccer Ball Physics & Event
+          const activePlayers = state.is2P ? players : [players[0]];
+          activePlayers.forEach(p => {
+            if (p.pos.distanceTo(ballPhys.pos) < 1.65) {
+              ballPhys.vel.addScaledVector(ballPhys.pos.clone().sub(p.pos).setY(0).normalize(), 16); sfxJump();
             }
           });
-          if (phys.pos.distanceTo(ballPhys.pos) < 1.55) {
-            ballPhys.vel.addScaledVector(ballPhys.pos.clone().sub(phys.pos).setY(0).normalize(), state.dashTimer > 0 ? 18 : 11); sfxJump();
-          }
           ballPhys.pos.addScaledVector(ballPhys.vel, dt); ballPhys.vel.multiplyScalar(0.95); soccerBall.position.copy(ballPhys.pos);
 
-          // Directional Arrow
+          if (soccer.active) {
+            soccer.timer = Math.max(0, soccer.timer - dt);
+            if (ballPhys.pos.z > 111 && Math.abs(ballPhys.pos.x) < 5) {
+              soccer.scoreP1++; sfxFirework(); spawnBurst(ballPhys.pos, 0x38bdf8, 28); popText('⚽ GOAL!! P1得点!', '#38bdf8');
+              ballPhys.pos.set(0, 0.65, 86); ballPhys.vel.set(0, 0, 0);
+              if (state.storyStep === 4) { state.storyStep = 5; updateQuestUI(); }
+            } else if (ballPhys.pos.z < 61 && Math.abs(ballPhys.pos.x) < 5) {
+              soccer.scoreP2++; sfxFirework(); spawnBurst(ballPhys.pos, 0xf472b6, 28); popText('⚽ GOAL!! P2得点!', '#f472b6');
+              ballPhys.pos.set(0, 0.65, 86); ballPhys.vel.set(0, 0, 0);
+            }
+            document.getElementById('ev-status').textContent = `⏱️ ${soccer.timer.toFixed(1)}s • P1 ${soccer.scoreP1} - ${soccer.scoreP2} P2`;
+            if (soccer.timer <= 0) { sfxQuest(); addStats(10, 15, 100); showToast(`⚽ 試合終了！ ${soccer.scoreP1} - ${soccer.scoreP2}`); exitAllEvents(); }
+          }
+
+          // Forest Shrine Hide & Seek Event
+          if (hideSeek.active) {
+            hideSeek.timer = Math.max(0, hideSeek.timer - dt);
+            let nearestD = 999;
+            hideSeekTargets.forEach(ht => {
+              if (ht.found) return;
+              activePlayers.forEach(p => {
+                const d = p.pos.distanceTo(ht.pos);
+                if (d < nearestD) nearestD = d;
+                if (d < 3.0) {
+                  ht.found = true; ht.mesh.visible = false; hideSeek.found++; sfxPickup();
+                  popText(`🌲 見つけた！ (${hideSeek.found}/${hideSeek.total})`, '#34d399');
+                }
+              });
+            });
+            document.getElementById('ev-status').textContent = `⏱️ ${hideSeek.timer.toFixed(1)}s • 発見: ${hideSeek.found}/${hideSeek.total} • レーダー: ${Math.round(nearestD)}m`;
+            if (hideSeek.found >= hideSeek.total) {
+              sfxFirework(); addStats(15, 15, 140);
+              if (state.storyStep === 5) { state.storyStep = 6; updateQuestUI(); }
+              showToast('🎉 かくれんぼ完全制覇！次は西のお化け屋敷へ！'); exitAllEvents();
+            } else if (hideSeek.timer <= 0) { showToast('⏰ タイムアップ！また挑戦しよう！'); exitAllEvents(); }
+          }
+
+          // Haunted House Event
+          if (haunted.active) {
+            if (haunted.invuln > 0) haunted.invuln -= dt;
+            hauntedGhosts.forEach(g => {
+              g.mesh.position.x = g.base.x + Math.sin(t * 1.8 + g.phase) * 6.5;
+              g.mesh.position.z = g.base.z + Math.cos(t * 1.5 + g.phase) * 5.0;
+              activePlayers.forEach(p => {
+                if (haunted.invuln <= 0 && p.pos.distanceTo(g.mesh.position) < 2.1) {
+                  haunted.hp--; haunted.invuln = 1.6; sfxHit();
+                  const fx = document.getElementById('screen-fx'); fx.classList.remove('damage-flash'); void fx.offsetWidth; fx.classList.add('damage-flash');
+                  popText('👻 キャー！幽霊に当たった！', '#f43f5e');
+                }
+              });
+            });
+            hauntedKeys.forEach(k => {
+              if (k.got) return;
+              k.mesh.rotation.y = t * 2.5;
+              activePlayers.forEach(p => {
+                if (p.pos.distanceTo(k.mesh.position) < 2.2) {
+                  k.got = true; k.mesh.visible = false; haunted.keysFound++; sfxPickup();
+                  popText(`🔑 霊鍵ゲット！ (${haunted.keysFound}/3)`, '#38bdf8');
+                }
+              });
+            });
+            document.getElementById('ev-status').textContent = `🔑 霊鍵: ${haunted.keysFound}/3 • ❤️ ライフ: ${haunted.hp}/3`;
+            if (haunted.keysFound >= 3) {
+              sfxFirework(); addStats(15, 20, 180);
+              if (state.storyStep === 6) { state.storyStep = 7; updateQuestUI(); }
+              showToast('🎉 お化け屋敷脱出成功！次は体育館で最終ボス・T.Koi戦！'); exitAllEvents();
+            } else if (haunted.hp <= 0) { showToast('👻 気絶してしまった… もう一度挑戦しよう！'); exitAllEvents(); }
+          }
+
+          // Athletics Event
+          if (ath.active && !ath.finished) {
+            ath.timer += dt;
+            athCheckpoints.forEach(cp => { if (cp.n > ath.cp && players[0].pos.distanceTo(cp.pos) < 3.5) { ath.cp = cp.n; ath.respawn.copy(cp.pos); sfxPickup(); popText(`🚩 CP ${ath.cp}!`, '#34d399'); } });
+            athStars.forEach(s => { if (!s.got && players[0].pos.distanceTo(s.mesh.position) < 2.2) { s.got = true; s.mesh.visible = false; ath.stars++; sfxPickup(); } });
+            if (players[0].pos.y < 1.2) { players[0].pos.copy(ath.respawn); players[0].vel.set(0, 0, 0); }
+            document.getElementById('ev-status').textContent = `⏱️ ${ath.timer.toFixed(1)}s • 🚩 CP ${ath.cp}/3 • ⭐ ${ath.stars}/5`;
+            if (players[0].pos.distanceTo(athGoalPos) < 4.0) {
+              ath.finished = true; sfxFirework(); addStats(15, 20, 150);
+              showToast(`🏆 スカイライン・アスレチック ゴール！ (${ath.timer.toFixed(1)}秒)`); exitAllEvents();
+            }
+          }
+
+          // Enterable Buildings Roof Clearance
+          enterableBuildings.forEach(b => {
+            const isIn = activePlayers.some(p => p.pos.x > b.minX && p.pos.x < b.maxX && p.pos.z > b.minZ && p.pos.z < b.maxZ);
+            b.roofMesh.visible = !isIn;
+          });
+
+          // Objective Arrow & Interact Prompt (SILENT UNTIL ○ IS PRESSED!)
           const targetPos = ath.active ? athGoalPos : getTrackedTarget();
           if (targetPos && state.started) {
             dirArrow.visible = true;
-            dirArrow.position.set(phys.pos.x, phys.pos.y + 3.0 + Math.sin(t * 4) * 0.14, phys.pos.z);
-            dirArrow.lookAt(targetPos.x, phys.pos.y + 3.0, targetPos.z); dirArrow.rotateX(Math.PI / 2);
-            document.getElementById('compass-dist').textContent = `➤ ${Math.round(phys.pos.distanceTo(targetPos))}m`;
+            dirArrow.position.set(players[0].pos.x, players[0].pos.y + 3.0 + Math.sin(t * 4) * 0.14, players[0].pos.z);
+            dirArrow.lookAt(targetPos.x, players[0].pos.y + 3.0, targetPos.z); dirArrow.rotateX(Math.PI / 2);
+            document.getElementById('compass-dist').textContent = `➤ ${Math.round(players[0].pos.distanceTo(targetPos))}m`;
           } else dirArrow.visible = false;
 
-          // Proximity Interact Check (SILENT UNTIL ○ IS PRESSED!)
           let found = null;
-          if (!ath.active) {
-            for (const s of interactSpots) if (phys.pos.distanceTo(s.pos) < 3.4) { found = { type: 'spot', spot: s, label: s.label }; break; }
-            if (!found) for (const n of npcs) if (phys.pos.distanceTo(n.pos) < 3.8) { found = { type: 'npc', npc: n, label: `${n.name} と はなす` }; break; }
-          }
+          for (const s of interactSpots) if (players[0].pos.distanceTo(s.pos) < 3.6) { found = { type: 'spot', spot: s, label: s.label }; break; }
+          if (!found) for (const n of npcs) if (players[0].pos.distanceTo(n.pos) < 3.8) { found = { type: 'npc', npc: n, label: `${n.name} と はなす` }; break; }
           state.nearbyInteract = found;
           const prompt = document.getElementById('interact-prompt'), cBtn = document.getElementById('ps5-circle');
           if (found && !state.dialogueOpen && !state.uiModalOpen && state.started) {
             document.getElementById('interact-label').textContent = found.label;
             prompt.classList.remove('hidden'); cBtn.classList.add('action-ready');
-          } else {
-            prompt.classList.add('hidden'); cBtn.classList.remove('action-ready');
-          }
+          } else { prompt.classList.add('hidden'); cBtn.classList.remove('action-ready'); }
 
-          if (!state.started) cam.yaw += dt * 0.24;
-          else if (state.kokuhakuCinematic) cam.yaw += dt * 0.45;
-          const target = phys.pos.clone().add(new THREE.Vector3(0, 1.85, 0));
-          const hd = cam.dist * Math.cos(cam.pitch), vd = cam.dist * Math.sin(cam.pitch);
-          camera.position.set(target.x + Math.sin(cam.yaw) * hd + (Math.random() - 0.5) * state.shake, target.y + vd + (Math.random() - 0.5) * state.shake, target.z + Math.cos(cam.yaw) * hd);
-          camera.lookAt(target);
+          // Cameras Positioning
+          if (!state.started) players[0].yaw += dt * 0.24;
+          else if (state.kokuhakuCinematic) players[0].yaw += dt * 0.45;
+          [0, 1].forEach(i => {
+            const p = players[i], c = i === 0 ? camera1 : camera2;
+            const tgt = p.pos.clone().add(new THREE.Vector3(0, 1.85, 0));
+            const hd = p.dist * Math.cos(p.pitch), vd = p.dist * Math.sin(p.pitch);
+            c.position.set(tgt.x + Math.sin(p.yaw) * hd, tgt.y + vd, tgt.z + Math.cos(p.yaw) * hd);
+            c.lookAt(tgt);
+          });
           drawMinimap();
         }
 
-        // Ambient Animations (Koi, Fireflies, Sakura Petals, Particles, NPC Idle)
-        koiFish.forEach(k => { k.ang += k.speed * dt; k.mesh.position.set(48 + Math.cos(k.ang) * k.rad, 0.28, 18 + Math.sin(k.ang) * k.rad); k.mesh.rotation.y = -k.ang; });
+        // Ambient Animations
+        koiFish.forEach(k => { k.ang += k.speed * dt; k.mesh.position.set(52 + Math.cos(k.ang) * k.rad, 0.28, 18 + Math.sin(k.ang) * k.rad); k.mesh.rotation.y = -k.ang; });
         fireflies.forEach(f => { if (f.mesh.visible) f.mesh.position.y = f.baseY + Math.sin(t * 2.5 + f.phase) * 0.6; });
-        sakuraPetals.forEach(p => {
-          const mult = state.kokuhakuCinematic ? 2.8 : 1.0;
-          p.mesh.position.x += p.vx * mult * dt; p.mesh.position.y += p.vy * mult * dt;
-          p.mesh.rotation.x += dt * 2; p.mesh.rotation.y += dt * 1.6;
-          if (p.mesh.position.y < 0.2) p.mesh.position.y = 18;
-        });
+        sakuraPetals.forEach(p => { p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.rotation.x += dt * 2; if (p.mesh.position.y < 0.2) p.mesh.position.y = 18; });
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i]; p.vel.y -= 18 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.life -= dt;
           if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
         }
         npcs.forEach((n, idx) => { n.rig.bodyPivot.position.y = Math.sin(t * 2.4 + idx) * 0.03; });
 
-        renderer.render(scene, camera);
+        // TRUE 1P / 2P SPLIT-SCREEN RENDERING
+        const W = window.innerWidth, H = window.innerHeight;
+        if (state.is2P && state.mode !== 'tekken') {
+          renderer.setScissorTest(true);
+          // Left Half: P1
+          const halfW = Math.floor(W / 2);
+          camera1.aspect = halfW / H; camera1.updateProjectionMatrix();
+          renderer.setViewport(0, 0, halfW, H); renderer.setScissor(0, 0, halfW, H);
+          renderer.render(scene, camera1);
+          // Right Half: P2
+          camera2.aspect = (W - halfW) / H; camera2.updateProjectionMatrix();
+          renderer.setViewport(halfW, 0, W - halfW, H); renderer.setScissor(halfW, 0, W - halfW, H);
+          renderer.render(scene, camera2);
+          renderer.setScissorTest(false);
+        } else {
+          renderer.setScissorTest(false);
+          camera1.aspect = W / H; camera1.updateProjectionMatrix();
+          renderer.setViewport(0, 0, W, H);
+          renderer.render(scene, camera1);
+        }
       }
       loop();
     }
