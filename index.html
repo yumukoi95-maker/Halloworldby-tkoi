@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ハローワールド by T.Koi — マルチプレイ完全版</title>
+  <title>ハローワールド by T.Koi — PS5完全対応版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -87,6 +87,17 @@
       50% { box-shadow: 0 0 26px rgba(251, 191, 36, 0.95); transform: scale(1.04); }
     }
     .pulse-glow { animation: pulseGlow 1.3s ease-in-out infinite; }
+
+    /* PS5 DUALSENSE UNIVERSAL MENU FOCUS RING */
+    .ps5-focus {
+      outline: 3px solid #38bdf8 !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.85), 0 0 22px rgba(56, 189, 248, 0.95) !important;
+      transform: scale(1.03);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      position: relative;
+      z-index: 5;
+    }
 
     /* PS5 DUALSENSE VIRTUAL CONTROLLER OVERLAY */
     #ps5-overlay {
@@ -499,12 +510,12 @@
           </div>
         </div>
         <div class="text-[10px] text-slate-300">
-          🚲 乗り物: 近くで <b class="text-emerald-300">△ / Q (P1)</b>・<b class="text-pink-300">/ (P2)</b> で乗降 • 🗣️ 会話: <b class="text-pink-300">○ / E</b> を押した時だけフルボイス再生！
+          🎮 <b>PS5完全操作(マウス不要):</b> 十字キー/Lスティック選択・<b>○/✕</b>決定・<b>△</b>戻る/乗り物・<b>□</b>ダッシュ/懐中電灯・<b>L1</b>ガイド・<b>R1</b>BGM・<b>L2</b>時間・<b>R2</b>カメラ/ターボ・<b>Options</b>クイックメニュー
         </div>
       </div>
 
       <button id="btn-start-game" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-400 to-amber-400 hover:brightness-110 text-white font-black text-base shadow-xl cursor-pointer transition transform active:scale-95">
-        🌸 ぼうけんをはじめる（音声＆BGMオン）
+        🌸 ぼうけんをはじめる（○ / ✕ / Options）
       </button>
     </div>
   </div>
@@ -579,6 +590,7 @@
       mode: 'explore', // 'explore' | 'tekken' | 'athletics' | 'soccer' | 'hideseek' | 'haunted'
       uiModalOpen: false,
       dialogueOpen: false,
+      endingOpen: false,
       guideExpanded: false,
       storyStep: 1, // 1..8, 9 = complete
       love: 30,
@@ -590,6 +602,9 @@
       bgmTrack: 0,
       kokuhakuCinematic: false,
       nearbyInteract: null,
+      interactCooldown: 0,
+      flashlightOn: true,
+      physicalPadDetected: false,
       shake: 0,
       lastPCExitPos: null
     };
@@ -845,23 +860,144 @@
 
     const ballPhys = { pos: new THREE.Vector3(0, 0.65, 86), vel: new THREE.Vector3() };
     const keys = {};
-    const touch = { lx: 0, ly: 0, rx: 0, ry: 0, sprint: false, padVisible: true };
+    const touch = { lx: 0, ly: 0, rx: 0, ry: 0, sprint: false, padVisible: ('ontouchstart' in window || navigator.maxTouchPoints > 0) };
     const prevGP = [{}, {}];
     const dragCam = { active: false, lx: 0, ly: 0 };
 
-    // Event States
-    const ath = { active: false, timer: 0, cp: 1, respawn: new THREE.Vector3(0, 4.5, 62), stars: 0, finished: false };
-    const soccer = { active: false, timer: 90, scoreP1: 0, scoreP2: 0, aiRig: null };
-    const hideSeek = { active: false, timer: 75, found: 0, total: 5 };
-    const haunted = { active: false, keysFound: 0, totalKeys: 3, hp: 3, invuln: 0 };
-    const tk = {
-      active: false, oppId: 'tkoi', oppName: 'T.Koi', oppRig: null, isPvP: false,
-      p1Hp: 100, p2Hp: 100, p1Super: 40,
-      p1X: -4.2, p2X: 4.2, p1Y: 0.2, p2Y: 0.2, p1Vy: 0, p2Vy: 0,
-      p1Act: 'idle', p1ActT: 0, p1Guard: false, p1HitDone: false,
-      p2Act: 'idle', p2ActT: 0, p2AiT: 0.6, p2Guard: false, p2HitDone: false,
-      comboCount: 0, comboTimer: 0, koSlow: 0, finished: false,
-      arenaCenter: new THREE.Vector3(-54, 0.2, -34)
+    // =========================================================================
+    // UNIVERSAL PS5 DUALSENSE MENU NAVIGATION SYSTEM (ZERO MOUSE NEEDED)
+    // =========================================================================
+    const GPNav = {
+      focusIdx: 0,
+      lastMoveTime: 0,
+      audioUnlocked: false,
+      getActiveContainer() {
+        if (!state.started) return document.getElementById('start-modal');
+        if (state.endingOpen) return document.getElementById('ending-modal');
+        if (state.uiModalOpen) return document.getElementById('ui-modal');
+        if (state.dialogueOpen) return document.getElementById('dialogue-modal');
+        return null;
+      },
+      getItems(container) {
+        if (!container) return [];
+        return Array.from(container.querySelectorAll('button:not([disabled]), select:not([disabled])'))
+          .filter(el => el.offsetParent !== null);
+      },
+      clearFocus() {
+        document.querySelectorAll('.ps5-focus').forEach(el => el.classList.remove('ps5-focus'));
+      },
+      applyFocus(items) {
+        this.clearFocus();
+        if (!items.length) return;
+        this.focusIdx = ((this.focusIdx % items.length) + items.length) % items.length;
+        const el = items[this.focusIdx];
+        el.classList.add('ps5-focus');
+        try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+      },
+      resetFocus() {
+        this.focusIdx = 0;
+        const c = this.getActiveContainer();
+        if (c) this.applyFocus(this.getItems(c));
+      },
+      poll(gp1, gp2) {
+        const pads = [gp1, gp2];
+        const jp = (pi, b) => {
+          const g = pads[pi];
+          if (!g || !g.buttons || !g.buttons[b]) return false;
+          const pressed = !!g.buttons[b].pressed;
+          const was = !!prevGP[pi]['b' + b];
+          return pressed && !was;
+        };
+        // Unlock Web Audio & Speech on FIRST gamepad button press
+        if (!this.audioUnlocked && gp1 && gp1.buttons && gp1.buttons.some(b => b && b.pressed)) {
+          this.audioUnlocked = true;
+          getAudio();
+          VoiceManager.unlock();
+        }
+        // Auto-hide touch pad when physical DualSense connects
+        if (gp1 && !state.physicalPadDetected) {
+          state.physicalPadDetected = true;
+          touch.padVisible = false;
+          updatePadVisibility();
+          showToast('🎮 PS5 DualSense 接続！マウス不要で完全操作できます');
+        }
+        // Share/Create (btn 8): toggle on-screen touch pad anytime
+        if (jp(0, 8)) {
+          touch.padVisible = !touch.padVisible;
+          updatePadVisibility();
+        }
+        // Options (btn 9): start on title, or open/close Quick Menu in-game
+        if (jp(0, 9)) {
+          if (!state.started) {
+            document.getElementById('btn-start-game').click();
+            return true;
+          } else if (state.uiModalOpen) {
+            closeUIModal();
+            return true;
+          } else if (!state.dialogueOpen && !state.endingOpen) {
+            openQuickMenu();
+            return true;
+          }
+        }
+
+        const container = this.getActiveContainer();
+        if (!container || !gp1) return false;
+
+        const items = this.getItems(container);
+        if (!items.length) return true;
+        if (!container.querySelector('.ps5-focus')) this.applyFocus(items);
+
+        const now = performance.now();
+        const axX = gp1.axes[0] || 0, axY = gp1.axes[1] || 0;
+        const up = gp1.buttons[12]?.pressed || axY < -0.5;
+        const down = gp1.buttons[13]?.pressed || axY > 0.5;
+        const left = gp1.buttons[14]?.pressed || axX < -0.5;
+        const right = gp1.buttons[15]?.pressed || axX > 0.5;
+
+        if ((up || down || left || right) && now - this.lastMoveTime > 220) {
+          this.lastMoveTime = now;
+          const cur = items[this.focusIdx];
+          if (cur && cur.tagName === 'SELECT' && (left || right)) {
+            cur.selectedIndex = (cur.selectedIndex + (right ? 1 : -1) + cur.options.length) % cur.options.length;
+            cur.dispatchEvent(new Event('change'));
+            playTone(520, 0.06, 'sine', 0.07);
+          } else {
+            this.focusIdx += (down || right) ? 1 : -1;
+            this.applyFocus(items);
+            playTone(460, 0.05, 'sine', 0.06);
+          }
+        }
+
+        // ○ (btn 1) or ✕ (btn 0): Confirm / Click focused element
+        if (jp(0, 1) || jp(0, 0)) {
+          const cur = items[this.focusIdx];
+          if (cur) {
+            playTone(680, 0.08, 'triangle', 0.09);
+            if (cur.tagName === 'SELECT') {
+              cur.selectedIndex = (cur.selectedIndex + 1) % cur.options.length;
+              cur.dispatchEvent(new Event('change'));
+            } else {
+              cur.click();
+              setTimeout(() => this.resetFocus(), 30);
+            }
+          }
+        }
+        // △ (btn 3): Back / Close modal
+        if (jp(0, 3)) {
+          if (state.uiModalOpen) { closeUIModal(); playTone(320, 0.08, 'sine', 0.07); }
+          else if (state.dialogueOpen) { closeDialogue(); playTone(320, 0.08, 'sine', 0.07); }
+          else if (state.endingOpen) { document.getElementById('btn-free-roam').click(); }
+        }
+        return true;
+      },
+      commitPrev(gp1, gp2) {
+        [gp1, gp2].forEach((g, pi) => {
+          if (!g || !g.buttons) return;
+          for (let b = 0; b < g.buttons.length; b++) {
+            prevGP[pi]['b' + b] = !!g.buttons[b]?.pressed;
+          }
+        });
+      }
     };
 
     function makeTexture(w, h, fn) {
@@ -1252,6 +1388,12 @@
       buildEnterableBuilding({ name: '🎹 音楽＆図書室', cx: 50, cz: -34, w: 26, d: 18, h: 7.5, wallColor: 0xfdf2f8, floorColor: 0x92400e, roofColor: 0x9d174d, signL1: '音楽＆図書室', signL2: 'さくらチャイムピアノ', signBg: '#be185d' });
       addActivityStation('piano', '🎹 ピアノでロマンチックな曲をひく！', 46, 0, -36.5, 0xf472b6);
 
+      // 3B. CAFETERIA & BAKERY (カフェテリア＆ベーカリー)
+      buildEnterableBuilding({ name: '🥐 カフェテリア＆ベーカリー', cx: -44, cz: 8, w: 22, d: 16, h: 7.0, wallColor: 0xfff7ed, floorColor: 0xfde68a, roofColor: 0xd97706, signL1: 'カフェ＆ベーカリー', signL2: '焼きたてメロンパン', signBg: '#b45309' });
+
+      // 3C. SAKURA GLASS GREENHOUSE (さくらガラス温室)
+      buildEnterableBuilding({ name: '🌺 さくらガラス温室', cx: 74, cz: 10, w: 22, d: 16, h: 7.5, wallColor: 0xbae6fd, floorColor: 0x86efac, roofColor: 0x38bdf8, signL1: 'さくらガラス温室', signL2: 'ボタニカルガーデン', signBg: '#0284c7', glass: true });
+
       // 4. HAUNTED HOUSE (恐怖のお化け屋敷 — WEST ZONE)
       buildEnterableBuilding({ name: '👻 恐怖のお化け屋敷', cx: -112, cz: -34, w: 34, d: 30, h: 8.5, wallColor: 0x1e1b4b, floorColor: 0x0f172a, roofColor: 0x312e81, signL1: '恐怖のお化け屋敷', signL2: '霊鍵3つを集めて脱出せよ', signBg: '#4c1d95', dark: true });
       addActivityStation('haunted_start', '👻 お化け屋敷イベントに挑戦！', -112, 0, -16.5, 0xa855f7);
@@ -1445,11 +1587,14 @@
       document.getElementById('ui-modal').classList.remove('hidden');
       document.getElementById('interact-prompt').classList.add('hidden');
       updatePadVisibility();
+      setTimeout(() => GPNav.resetFocus(), 20);
     }
 
     function closeUIModal() {
       state.uiModalOpen = false;
+      state.interactCooldown = 1.5;
       document.getElementById('ui-modal').classList.add('hidden');
+      GPNav.clearFocus();
       if (state.lastPCExitPos && state.mode === 'explore') {
         players[0].pos.copy(state.lastPCExitPos);
         players[0].rig.root.position.copy(players[0].pos);
@@ -1458,43 +1603,46 @@
       updatePadVisibility();
     }
 
-    function openEventHub() {
-      openUIModal('🎮 ハローワールド・イベント＆ミニゲーム', (body) => {
+    function openQuickMenu() {
+      openUIModal('🎮 PS5 クイックメニュー (Options)', (body) => {
         body.innerHTML = `
-          <p class="text-xs text-pink-200">挑戦したいイベントを選んでね！いつでも自由に学園へ戻れるよ！</p>
+          <p class="text-[11px] text-sky-200 font-bold">十字キーで選択・○/✕で決定・△で閉じる</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button id="ev-quiz" class="p-3 rounded-2xl bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/60 text-left cursor-pointer">
-              <div class="text-sm font-black text-white">💻 HALLO PC 6教科クイズ</div>
-              <div class="text-[10px] text-sky-100">プログラミング・算数・理科・英語・漢字</div>
-            </button>
-            <button id="ev-soccer" class="p-3 rounded-2xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/60 text-left cursor-pointer">
-              <div class="text-sm font-black text-white">⚽ 熱血3Dサッカー</div>
-              <div class="text-[10px] text-emerald-100">90秒マッチ！AI戦＆2P対戦対応</div>
-            </button>
-            <button id="ev-hideseek" class="p-3 rounded-2xl bg-teal-500/30 hover:bg-teal-500/45 border border-teal-300/60 text-left cursor-pointer">
-              <div class="text-sm font-black text-white">🌲 鎮守の森・神社かくれんぼ</div>
-              <div class="text-[10px] text-teal-100">森に隠れた5人の仲間をレーダーで探せ！</div>
-            </button>
-            <button id="ev-haunted" class="p-3 rounded-2xl bg-purple-500/35 hover:bg-purple-500/50 border border-purple-300/60 text-left cursor-pointer">
-              <div class="text-sm font-black text-white">👻 恐怖のお化け屋敷</div>
-              <div class="text-[10px] text-purple-100">懐中電灯で幽霊をよけ霊鍵3つを集めろ！</div>
-            </button>
-            <button id="ev-athletics" class="p-3 rounded-2xl bg-amber-500/30 hover:bg-amber-500/45 border border-amber-300/60 text-left cursor-pointer">
-              <div class="text-sm font-black text-white">🏃‍♂️ スカイライン・アスレチック</div>
-              <div class="text-[10px] text-amber-100">動く足場＆バネパッドで金色カップへ！</div>
-            </button>
-            <button id="ev-tekken" class="p-3 rounded-2xl bg-rose-500/35 hover:bg-rose-500/50 border border-rose-300/60 text-left cursor-pointer">
-              <div class="text-sm font-black text-white">🥊 鉄拳3D＆最終ボスT.Koi戦</div>
-              <div class="text-[10px] text-rose-100">T.Koiや2Pと熱い3D格闘バトル！</div>
-            </button>
+            <button id="qm-school" class="p-2.5 rounded-xl bg-pink-500/30 hover:bg-pink-500/50 border border-pink-300/50 text-left text-xs font-black text-white cursor-pointer">🏫 さくら広場へワープ</button>
+            <button id="qm-quiz" class="p-2.5 rounded-xl bg-sky-500/30 hover:bg-sky-500/50 border border-sky-300/50 text-left text-xs font-black text-white cursor-pointer">💻 HALLO PC 6教科クイズ</button>
+            <button id="qm-soccer" class="p-2.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/50 border border-emerald-300/50 text-left text-xs font-black text-white cursor-pointer">⚽ 熱血3Dサッカー</button>
+            <button id="qm-hideseek" class="p-2.5 rounded-xl bg-teal-500/30 hover:bg-teal-500/50 border border-teal-300/50 text-left text-xs font-black text-white cursor-pointer">🌲 鎮守の森かくれんぼ</button>
+            <button id="qm-haunted" class="p-2.5 rounded-xl bg-purple-500/35 hover:bg-purple-500/50 border border-purple-300/50 text-left text-xs font-black text-white cursor-pointer">👻 恐怖のお化け屋敷</button>
+            <button id="qm-athletics" class="p-2.5 rounded-xl bg-amber-500/30 hover:bg-amber-500/50 border border-amber-300/50 text-left text-xs font-black text-white cursor-pointer">🏃‍♂️ スカイライン・アスレチック</button>
+            <button id="qm-tekken" class="p-2.5 rounded-xl bg-rose-500/35 hover:bg-rose-500/50 border border-rose-300/50 text-left text-xs font-black text-white cursor-pointer">🥊 鉄拳3D＆T.Koi戦</button>
+            <button id="qm-sakura" class="p-2.5 rounded-xl bg-pink-500/40 hover:bg-pink-500/60 border border-pink-200/60 text-left text-xs font-black text-white cursor-pointer">🌸 伝説の告白桜へワープ</button>
+            <button id="qm-bgm" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-left text-xs font-black text-amber-200 cursor-pointer">🎵 BGM切替: ${BGM_TRACKS[state.bgmTrack].name}</button>
+            <button id="qm-time" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-left text-xs font-black text-sky-200 cursor-pointer">🕒 時間帯切替: ${TIME_MODES[state.timeMode].label}</button>
+            <button id="qm-2p" class="p-2.5 rounded-xl bg-indigo-500/35 hover:bg-indigo-500/55 border border-indigo-300/50 text-left text-xs font-black text-white cursor-pointer">👥 1P/2P切替 (現在: ${state.is2P ? '2P分割' : '1Pソロ'})</button>
+            ${state.mode !== 'explore' ? '<button id="qm-exitev" class="p-2.5 rounded-xl bg-rose-600/55 hover:bg-rose-600/75 border border-rose-300/60 text-left text-xs font-black text-white cursor-pointer">🚪 現在のイベントを終了</button>' : ''}
           </div>
         `;
-        body.querySelector('#ev-quiz').addEventListener('click', () => openQuizSubjectMenu(false));
-        body.querySelector('#ev-soccer').addEventListener('click', () => { closeUIModal(); startSoccerEvent(); });
-        body.querySelector('#ev-hideseek').addEventListener('click', () => { closeUIModal(); startHideSeekEvent(); });
-        body.querySelector('#ev-haunted').addEventListener('click', () => { closeUIModal(); startHauntedEvent(); });
-        body.querySelector('#ev-athletics').addEventListener('click', () => { closeUIModal(); startAthleticsMode(); });
-        body.querySelector('#ev-tekken').addEventListener('click', () => openTekkenSelectMenu());
+        body.querySelector('#qm-school').addEventListener('click', () => { closeUIModal(); exitAllEvents(); players[0].pos.set(-2, 0, 14); players[1].pos.set(2, 0, 14); });
+        body.querySelector('#qm-quiz').addEventListener('click', () => openQuizSubjectMenu(false));
+        body.querySelector('#qm-soccer').addEventListener('click', () => { closeUIModal(); startSoccerEvent(); });
+        body.querySelector('#qm-hideseek').addEventListener('click', () => { closeUIModal(); startHideSeekEvent(); });
+        body.querySelector('#qm-haunted').addEventListener('click', () => { closeUIModal(); startHauntedEvent(); });
+        body.querySelector('#qm-athletics').addEventListener('click', () => { closeUIModal(); startAthleticsMode(); });
+        body.querySelector('#qm-tekken').addEventListener('click', () => openTekkenSelectMenu());
+        body.querySelector('#qm-sakura').addEventListener('click', () => { closeUIModal(); exitAllEvents(); players[0].pos.set(0, 0.5, -80); players[1].pos.set(3, 0.5, -80); });
+        body.querySelector('#qm-bgm').addEventListener('click', () => { state.bgmAuto = false; setBGMTrack((state.bgmTrack + 1) % BGM_TRACKS.length); openQuickMenu(); });
+        body.querySelector('#qm-time').addEventListener('click', () => { applyTimeMode(state.timeMode + 1); openQuickMenu(); });
+        body.querySelector('#qm-2p').addEventListener('click', () => {
+          state.is2P = !state.is2P;
+          players[1].rig.root.visible = state.is2P;
+          document.getElementById('split-divider').classList.toggle('hidden', !state.is2P);
+          document.getElementById('p1-split-hud').classList.toggle('hidden', !state.is2P);
+          document.getElementById('p2-split-hud').classList.toggle('hidden', !state.is2P);
+          document.getElementById('gp-hud-badge').textContent = state.is2P ? '🎮 2P分割' : '🎮 1P';
+          openQuickMenu();
+        });
+        const ex = body.querySelector('#qm-exitev');
+        if (ex) ex.addEventListener('click', () => { closeUIModal(); if (state.mode === 'tekken') exitTekkenMatch(); else exitAllEvents(); });
       });
     }
 
@@ -1891,17 +2039,26 @@
         ch.appendChild(btn);
       });
       document.getElementById('dialogue-modal').classList.remove('hidden');
+      setTimeout(() => GPNav.resetFocus(), 20);
     }
 
-    function closeDialogue() { state.dialogueOpen = false; document.getElementById('dialogue-modal').classList.add('hidden'); updatePadVisibility(); }
+    function closeDialogue() {
+      state.dialogueOpen = false;
+      state.interactCooldown = 1.5;
+      document.getElementById('dialogue-modal').classList.add('hidden');
+      GPNav.clearFocus();
+      updatePadVisibility();
+    }
 
     function triggerKokuhakuEnding() {
       state.storyStep = 9; updateQuestUI(); sfxChime();
       for (let i = 0; i < 8; i++) setTimeout(() => { spawnBurst(new THREE.Vector3((Math.random() - 0.5) * 28, 16 + Math.random() * 10, -90), [0xf472b6, 0x38bdf8, 0xfacc15, 0xa855f7][i % 4], 30); sfxFirework(); }, i * 380);
       setTimeout(() => {
+        state.endingOpen = true;
         document.getElementById('end-love').textContent = state.love;
         document.getElementById('end-courage').textContent = state.courage;
         document.getElementById('ending-modal').classList.remove('hidden');
+        setTimeout(() => GPNav.resetFocus(), 20);
       }, 2200);
     }
 
@@ -1960,7 +2117,7 @@
     }
 
     function triggerInteract(p = players[0]) {
-      if (state.dialogueOpen || state.uiModalOpen || !state.started) return;
+      if (state.dialogueOpen || state.uiModalOpen || !state.started || state.interactCooldown > 0) return;
       if (state.mode === 'tekken') { tekkenP1Attack('special'); return; }
       if (state.nearbyInteract && state.nearbyInteract.type === 'spot') {
         const id = state.nearbyInteract.spot.id;
@@ -2084,11 +2241,11 @@
       document.getElementById('btn-bgm-auto').addEventListener('click', e => { state.bgmAuto = !state.bgmAuto; e.target.textContent = state.bgmAuto ? '自動: ON' : '自動: OFF'; });
       document.getElementById('btn-bgm-mute').addEventListener('click', e => { state.bgmMuted = !state.bgmMuted; e.target.textContent = state.bgmMuted ? '🔇' : '🔊'; });
       document.getElementById('btn-time').addEventListener('click', () => applyTimeMode(state.timeMode + 1));
-      document.getElementById('btn-toggle-pad').addEventListener('click', () => { touch.padVisible = !touch.padVisible; updatePadVisibility(); });
-      document.getElementById('ui-modal-close').addEventListener('click', closeUIModal);
-      document.getElementById('btn-ev-exit').addEventListener('click', exitAllEvents);
-      document.getElementById('btn-tk-exit').addEventListener('click', exitTekkenMatch);
-      document.getElementById('btn-free-roam').addEventListener('click', () => { state.kokuhakuCinematic = false; document.getElementById('ending-modal').classList.add('hidden'); });
+      document.getElementById('btn-free-roam').addEventListener('click', () => {
+        state.kokuhakuCinematic = false; state.endingOpen = false;
+        document.getElementById('ending-modal').classList.add('hidden');
+        GPNav.clearFocus();
+      });
       document.getElementById('dlg-close').addEventListener('click', closeDialogue);
       document.getElementById('btn-interact-quick').addEventListener('click', () => triggerInteract(players[0]));
     }
@@ -2161,22 +2318,22 @@
       scene.add(sunLight);
 
       buildWorld(); buildNPCs(); spawnPlayers(); applyTimeMode(1); renderBGMList(); setupInputs();
+        // Live PS5 DualSense Gamepad Detection (1P & 2P — filter nulls safely)
+        const rawPads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+        const gp1 = rawPads[0] || null, gp2 = rawPads[1] || null;
+        if (state.interactCooldown > 0) state.interactCooldown = Math.max(0, state.interactCooldown - dt);
 
-      window.addEventListener('resize', () => { renderer.setSize(window.innerWidth, window.innerHeight); });
-
-      const clock = new THREE.Clock();
-      function loop() {
-        requestAnimationFrame(loop);
-        const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 1.8);
-
-        // Live PS5 DualSense Gamepad Detection (1P & 2P)
-        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-        const gp1 = pads[0], gp2 = pads[1];
         if (!state.started) {
           document.getElementById('title-gp1').textContent = gp1 ? '1P: PS5接続済 ✅' : '1P: キーボード/タッチ';
           document.getElementById('title-gp2').textContent = gp2 ? '2P: PS5接続済 ✅' : '2P: 矢印キー';
         }
+
+        // Universal PS5 Menu Navigation (handles Title, Quick Menu, Quiz, Dialogue, Ending)
+        const menuHandled = GPNav.poll(gp1, gp2);
+        const jp = (pi, b) => {
+          const g = pi === 0 ? gp1 : gp2;
+          return !!(g && g.buttons && g.buttons[b]?.pressed && !prevGP[pi]['b' + b]);
+        };
 
         // Moving Platforms & Sweepers
         movingPlatforms.forEach(mp => {
@@ -2190,20 +2347,50 @@
         });
 
         if (state.mode === 'tekken') {
+          if (!menuHandled && gp1) {
+            const ax = gp1.axes[0] || 0;
+            if (Math.abs(ax) > 0.18 && !tk.finished && tk.p1ActT <= 0 && !tk.p1Guard) tk.p1X = Math.max(-10, Math.min(10, tk.p1X + ax * 7.5 * dt));
+            tk.p1Guard = !!(gp1.buttons[4]?.pressed || keys['ShiftLeft'] || touch.sprint);
+            if (jp(0, 0) && tk.p1Y <= 0.25) { tk.p1Vy = 11.5; sfxJump(); }
+            if (jp(0, 2)) tekkenP1Attack('punch');
+            if (jp(0, 3)) tekkenP1Attack('kick');
+            if (jp(0, 1)) tekkenP1Attack('special');
+          }
+          if (!menuHandled && tk.isPvP && gp2) {
+            const ax2 = gp2.axes[0] || 0;
+            if (Math.abs(ax2) > 0.18 && !tk.finished && tk.p2ActT <= 0) tk.p2X = Math.max(-10, Math.min(10, tk.p2X + ax2 * 7.5 * dt));
+            if (jp(1, 2) || jp(1, 1)) { tk.p2Act = 'punch'; tk.p2ActT = 0.3; tk.p2HitDone = false; sfxPunch(); }
+          }
           updateTekken(dt, t);
         } else {
-          if (state.started && !state.dialogueOpen && !state.uiModalOpen) {
-            // P1 Input (WASD + Touch + Gamepad 1)
+          if (state.started && !menuHandled && !state.dialogueOpen && !state.uiModalOpen && !state.endingOpen) {
+            // P1 Input (WASD + Touch + PS5 DualSense 1P)
             let p1x = touch.lx, p1z = touch.ly, p1Sp = touch.sprint || !!keys['ShiftLeft'];
             if (keys['KeyW']) p1z -= 1; if (keys['KeyS']) p1z += 1; if (keys['KeyA']) p1x -= 1; if (keys['KeyD']) p1x += 1;
             if (gp1) {
-              if (Math.abs(gp1.axes[0]) > 0.16) p1x += gp1.axes[0]; if (Math.abs(gp1.axes[1]) > 0.16) p1z += gp1.axes[1];
-              if (Math.abs(gp1.axes[2]) > 0.16) players[0].yaw -= gp1.axes[2] * 2.4 * dt;
-              p1Sp = p1Sp || gp1.buttons[6]?.pressed || gp1.buttons[7]?.pressed;
-              if (gp1.buttons[0]?.pressed && !prevGP[0].x) triggerJump(players[0]);
-              if (gp1.buttons[1]?.pressed && !prevGP[0].o) triggerInteract(players[0]);
-              if (gp1.buttons[3]?.pressed && !prevGP[0].t) toggleVehicleForPlayer(players[0]);
-              prevGP[0].x = gp1.buttons[0]?.pressed; prevGP[0].o = gp1.buttons[1]?.pressed; prevGP[0].t = gp1.buttons[3]?.pressed;
+              if (Math.abs(gp1.axes[0]) > 0.18) p1x += gp1.axes[0];
+              if (Math.abs(gp1.axes[1]) > 0.18) p1z += gp1.axes[1];
+              if (Math.abs(gp1.axes[2]) > 0.18) players[0].yaw -= gp1.axes[2] * 2.5 * dt;
+              if (Math.abs(gp1.axes[3]) > 0.18) players[0].pitch = Math.max(0.12, Math.min(1.05, players[0].pitch + gp1.axes[3] * 1.5 * dt));
+              p1Sp = p1Sp || !!gp1.buttons[7]?.pressed;
+              if (jp(0, 0)) {
+                if (players[0].pos.distanceTo(ballPhys.pos) < 3.2) {
+                  ballPhys.vel.addScaledVector(ballPhys.pos.clone().sub(players[0].pos).setY(0).normalize(), 22); sfxJump();
+                } else triggerJump(players[0]);
+              }
+              if (jp(0, 1)) triggerInteract(players[0]);
+              if (jp(0, 2)) {
+                if (state.mode === 'haunted') {
+                  state.flashlightOn = !state.flashlightOn;
+                  p1Flashlight.intensity = state.flashlightOn ? 3.5 : 0;
+                  showToast(state.flashlightOn ? '🔦 懐中電灯 ON' : '🔦 懐中電灯 OFF');
+                } else { players[0].dashT = 0.24; sfxDash(); }
+              }
+              if (jp(0, 3)) toggleVehicleForPlayer(players[0]);
+              if (jp(0, 4)) { state.guideExpanded = !state.guideExpanded; document.getElementById('story-guide-list').classList.toggle('hidden', !state.guideExpanded); }
+              if (jp(0, 5)) { state.bgmAuto = false; setBGMTrack((state.bgmTrack + 1) % BGM_TRACKS.length); showToast(`🎵 ${BGM_TRACKS[state.bgmTrack].name}`); }
+              if (jp(0, 6)) applyTimeMode(state.timeMode + 1);
+              if (jp(0, 7) && !players[0].vehicle) players[0].yaw = players[0].facing + Math.PI;
             }
             if (Math.abs(touch.rx) > 0.06 || Math.abs(touch.ry) > 0.06) {
               players[0].yaw -= touch.rx * 2.4 * dt; players[0].pitch = Math.max(0.12, Math.min(1.05, players[0].pitch + touch.ry * 1.5 * dt));
@@ -2211,17 +2398,19 @@
             updatePlayerPhysics(players[0], p1x, p1z, p1Sp, dt, t);
             document.getElementById('p1-hud-spd').textContent = players[0].speedKmh;
 
-            // P2 Input (Arrows + Gamepad 2)
+            // P2 Input (Arrows + PS5 DualSense 2P)
             if (state.is2P) {
               let p2x = 0, p2z = 0, p2Sp = false;
               if (keys['ArrowUp']) p2z -= 1; if (keys['ArrowDown']) p2z += 1; if (keys['ArrowLeft']) p2x -= 1; if (keys['ArrowRight']) p2x += 1;
               if (gp2) {
-                if (Math.abs(gp2.axes[0]) > 0.16) p2x += gp2.axes[0]; if (Math.abs(gp2.axes[1]) > 0.16) p2z += gp2.axes[1];
-                if (Math.abs(gp2.axes[2]) > 0.16) players[1].yaw -= gp2.axes[2] * 2.4 * dt;
-                p2Sp = gp2.buttons[6]?.pressed || gp2.buttons[7]?.pressed;
-                if (gp2.buttons[0]?.pressed && !prevGP[1].x) triggerJump(players[1]);
-                if (gp2.buttons[3]?.pressed && !prevGP[1].t) toggleVehicleForPlayer(players[1]);
-                prevGP[1].x = gp2.buttons[0]?.pressed; prevGP[1].t = gp2.buttons[3]?.pressed;
+                if (Math.abs(gp2.axes[0]) > 0.18) p2x += gp2.axes[0];
+                if (Math.abs(gp2.axes[1]) > 0.18) p2z += gp2.axes[1];
+                if (Math.abs(gp2.axes[2]) > 0.18) players[1].yaw -= gp2.axes[2] * 2.5 * dt;
+                if (Math.abs(gp2.axes[3]) > 0.18) players[1].pitch = Math.max(0.12, Math.min(1.05, players[1].pitch + gp2.axes[3] * 1.5 * dt));
+                p2Sp = !!gp2.buttons[7]?.pressed;
+                if (jp(1, 0)) triggerJump(players[1]);
+                if (jp(1, 2)) { players[1].dashT = 0.24; sfxDash(); }
+                if (jp(1, 3)) toggleVehicleForPlayer(players[1]);
               }
               updatePlayerPhysics(players[1], p2x, p2z, p2Sp, dt, t);
               document.getElementById('p2-hud-spd').textContent = players[1].speedKmh;
@@ -2364,8 +2553,8 @@
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i]; p.vel.y -= 18 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.life -= dt;
           if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
-        }
-        npcs.forEach((n, idx) => { n.rig.bodyPivot.position.y = Math.sin(t * 2.4 + idx) * 0.03; });
+        // Commit previous gamepad button states for clean edge-triggering
+        GPNav.commitPrev(gp1, gp2);
 
         // TRUE 1P / 2P SPLIT-SCREEN RENDERING
         const W = window.innerWidth, H = window.innerHeight;
