@@ -12319,5 +12319,2983 @@ animate();
   tickMegaWorld();
 })();
 </script>
+<!-- ==========================================
+     EXPANSION PART 35.1: PART 19 WORLD MAP
+     MEGA-DISTRICT SYNC + 36 NPC SPEECH BUBBLES
+========================================== -->
+<style>
+  #p35-bubble-layer {
+    position: fixed; inset: 0; z-index: 448; pointer-events: none; overflow: hidden;
+  }
+  .p35-npc-bubble {
+    position: absolute; transform: translate(-50%, -100%);
+    max-width: 240px; padding: 7px 12px; border-radius: 14px;
+    background: rgba(15, 23, 42, 0.94); border: 2px solid #38bdf8;
+    color: #f8fafc; font-size: 12px; font-weight: 800; line-height: 1.35;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55); text-align: center;
+    animation: p35Pop 0.16s ease-out;
+  }
+  .p35-npc-bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+    border-width: 7px 6px 0 6px; border-style: solid;
+    border-color: #38bdf8 transparent transparent transparent;
+  }
+  .p35-npc-name {
+    color: #fde047; font-size: 11px; font-weight: 900; margin-bottom: 2px;
+  }
+  @keyframes p35Pop {
+    from { opacity: 0; transform: translate(-50%, -88%) scale(0.88); }
+    to   { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  }
+</style>
+
+<div id="p35-bubble-layer"></div>
+
+<script>
+(function initPart35MapAndNPCBubbles() {
+  "use strict";
+
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  // =========================================================
+  // 1. WIRE PART 35's 5 NEW DISTRICTS INTO PART 19 WORLD MAP
+  // =========================================================
+  const MEGA_PINS = [
+    { name: '⚓ Harbor City',       x: -260, y: 1, z: 40,   col: '#38bdf8' },
+    { name: '🏫 T.Koi East',        x: 265,  y: 1, z: -30,  col: '#60a5fa' },
+    { name: '🏡 Sunny Villas',      x: 60,   y: 1, z: -290, col: '#4ade80' },
+    { name: '🌲 Whispering Forest', x: -240, y: 1, z: -220, col: '#22c55e' },
+    { name: '🏖️ Sunset Cove',       x: 260,  y: 1, z: 220,  col: '#fde047' }
+  ];
+
+  // Auto-inject fast-travel buttons whenever Part 19 World Map opens
+  const p19Modal = document.getElementById('p19-modal');
+  const p19Grid = document.getElementById('p19-grid');
+  function injectMegaWarpsIntoP19() {
+    if (!p19Grid || p19Grid.dataset.p35Wired === '1') return;
+    p19Grid.dataset.p35Wired = '1';
+    MEGA_PINS.forEach(pin => {
+      const btn = document.createElement('button');
+      btn.className = 'menu-btn setting';
+      btn.setAttribute('data-nav', 'p19');
+      btn.textContent = pin.name;
+      btn.onclick = () => {
+        if (typeof players !== 'undefined' && players[0]) {
+          players[0].mesh.position.set(pin.x, pin.y, pin.z);
+          players[0].vy = 0;
+          if (typeof state !== 'undefined' && state.split && players[1]) {
+            players[1].mesh.position.set(pin.x + 2.5, pin.y, pin.z);
+            players[1].vy = 0;
+          }
+        }
+        try { AudioSys.sfx(960, 0.18, 'triangle'); } catch (e) {}
+        if (typeof showBanner === 'function') showBanner(`⚡ Fast Travel: ${pin.name}`);
+        if (typeof window._closeP19 === 'function') window._closeP19();
+      };
+      // Insert before Clear Waypoint / Close buttons
+      const insertBeforeEl = p19Grid.children[Math.max(0, p19Grid.children.length - 2)];
+      p19Grid.insertBefore(btn, insertBeforeEl || null);
+    });
+  }
+
+  // Draw the 5 Mega District pins onto Part 19's World Map canvas
+  const wmCanvas = document.getElementById('world-map-canvas');
+  const wmCtx = wmCanvas ? wmCanvas.getContext('2d') : null;
+  // Expanded coordinate helper for -320..320 (clamped neatly inside canvas)
+  const mapX = x => Math.max(14, Math.min(386, ((x + 310) / 620) * 400));
+  const mapY = z => Math.max(14, Math.min(386, ((z + 320) / 620) * 400));
+
+  function overlayMegaPinsOnMap() {
+    if (!wmCtx || !p19Modal || p19Modal.style.display === 'none') return;
+    MEGA_PINS.forEach(pin => {
+      const px = mapX(pin.x), py = mapY(pin.z);
+      wmCtx.fillStyle = pin.col;
+      wmCtx.beginPath();
+      wmCtx.arc(px, py, 6, 0, Math.PI * 2);
+      wmCtx.fill();
+      wmCtx.strokeStyle = '#ffffff';
+      wmCtx.lineWidth = 1.5;
+      wmCtx.stroke();
+
+      wmCtx.fillStyle = '#fef08a';
+      wmCtx.font = 'bold 10px sans-serif';
+      wmCtx.textAlign = 'center';
+      wmCtx.fillText(pin.name.replace(/^\S+\s/, ''), px, py - 9);
+    });
+  }
+
+  // =========================================================
+  // 2. CLICK-TO-TALK SPEECH BUBBLES FOR THE 36 PART 35 NPCs
+  // =========================================================
+  const NPC_NAMES = [
+    'Aoi', 'Haruka', 'Kenji', 'Mio', 'Daiki', 'Sora', 'Rin', 'Takumi',
+    'Yuna', 'Shota', 'Nana', 'Kaito', 'Mei', 'Riku', 'Emi', 'Soraia'
+  ];
+  const LINES_EN = [
+    "Hey! Have you visited Harbor City's lighthouse yet?",
+    "T.Koi Academy East is huge! Watch out for pop quizzes!",
+    "Sunny Villas is so peaceful—I love the red roofs!",
+    "Whispering Forest feels magical near the campfire!",
+    "Sunset Cove is the best spot to relax after class!",
+    "Want to race karts or play Soccer PK later?",
+    "Don't forget to check the PC Lab Vocab Quiz!",
+    "I heard someone caught the Golden T.Koi at the beach!"
+  ];
+  const LINES_JA = [
+    'やあ！ハーバーシティの灯台はもう見た？',
+    'T.Koiアカデミー東校舎もすっごく広いよね！',
+    'サニーヴィラは静かで散歩にぴったりだよ！',
+    'ウィスパリング森の焚き火、落ち着くね〜！',
+    'サンセットコーブの海、放課後に最高だよ！',
+    'あとでハローカートかサッカーPK勝負しようよ！',
+    'PCラボの英単語クイズ、もうチャレンジした？',
+    'ビーチで黄金のT.Koiが釣れるってウワサだよ！'
+  ];
+
+  // Collect the 36 NPC groups created by Part 35 inside scene
+  function findMegaNPCs() {
+    if (typeof scene === 'undefined') return [];
+    const mega = scene.getObjectByName('HALLO_MEGA_WORLD_P35');
+    if (!mega) return [];
+    const list = [];
+    mega.children.forEach(ch => {
+      // Part 35 NPCs are THREE.Group with 2 child meshes (torso + head)
+      if (ch.isGroup && ch.children.length === 2) {
+        const idx = list.length;
+        ch.userData.p35NpcName = ch.userData.p35NpcName || NPC_NAMES[idx % NPC_NAMES.length];
+        ch.userData.p35NpcIdx = idx;
+        list.push(ch);
+      }
+    });
+    return list;
+  }
+
+  let megaNPCs = findMegaNPCs();
+  const bubbleLayer = document.getElementById('p35-bubble-layer');
+  let activeBubble = null; // { npc, el, timer }
+
+  function showNPCBubble(npc) {
+    if (!bubbleLayer || !npc) return;
+    if (activeBubble && activeBubble.el.parentNode) {
+      activeBubble.el.parentNode.removeChild(activeBubble.el);
+    }
+    const idx = npc.userData.p35NpcIdx || 0;
+    const linePool = isEN() ? LINES_EN : LINES_JA;
+    const text = linePool[(idx + Math.floor(Math.random() * 3)) % linePool.length];
+    const name = npc.userData.p35NpcName || 'Student';
+
+    const el = document.createElement('div');
+    el.className = 'p35-npc-bubble';
+    el.innerHTML = `<div class="p35-npc-name">💬 ${name}</div><div>${text}</div>`;
+    bubbleLayer.appendChild(el);
+    activeBubble = { npc, el, timer: 4.2 };
+
+    try { AudioSys.sfx(780 + (idx % 5) * 45, 0.09, 'triangle'); } catch (e) {}
+  }
+
+  // Click / Tap directly on any of the 36 3D NPCs via Raycaster
+  const raycaster = (typeof THREE !== 'undefined') ? new THREE.Raycaster() : null;
+  const pointer = (typeof THREE !== 'undefined') ? new THREE.Vector2() : null;
+
+  window.addEventListener('pointerdown', e => {
+    if (!raycaster || typeof state === 'undefined' || state.mode !== 'play') return;
+    if (typeof cam1 === 'undefined') return;
+    // Ignore clicks on UI buttons/modals
+    if (e.target && e.target.tagName === 'BUTTON') return;
+
+    if (!megaNPCs.length) megaNPCs = findMegaNPCs();
+    if (!megaNPCs.length) return;
+
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointer, cam1);
+
+    const hits = raycaster.intersectObjects(megaNPCs, true);
+    if (hits.length > 0) {
+      let obj = hits[0].object;
+      while (obj && !obj.userData.p35NpcName) obj = obj.parent;
+      if (obj) showNPCBubble(obj);
+    }
+  });
+
+  // Also support ○ / E interaction when standing near a Part 35 NPC
+  const origInteractP35 = window.triggerInteract;
+  window.triggerInteract = function(pIdx) {
+    if (typeof state !== 'undefined' && state.mode === 'play' && typeof players !== 'undefined' && players[pIdx]) {
+      if (!megaNPCs.length) megaNPCs = findMegaNPCs();
+      const pos = players[pIdx].mesh.position;
+      for (let i = 0; i < megaNPCs.length; i++) {
+        if (pos.distanceTo(megaNPCs[i].position) < 3.4) {
+          showNPCBubble(megaNPCs[i]);
+          return;
+        }
+      }
+    }
+    if (origInteractP35) origInteractP35(pIdx);
+  };
+
+  // =========================================================
+  // 3. LIVE UPDATE LOOP (BUBBLE PROJECTION + P19 MAP PINS)
+  // =========================================================
+  const projVec = (typeof THREE !== 'undefined') ? new THREE.Vector3() : null;
+  let lastT = performance.now();
+
+  function tickPart35Patch() {
+    requestAnimationFrame(tickPart35Patch);
+    const now = performance.now();
+    const dt = Math.min((now - lastT) / 1000, 0.05);
+    lastT = now;
+
+    // Keep Part 19 World Map wired with the 5 new districts
+    if (p19Modal && p19Modal.style.display === 'flex') {
+      injectMegaWarpsIntoP19();
+      overlayMegaPinsOnMap();
+    }
+
+    // Keep active speech bubble anchored smoothly above the NPC's head
+    if (activeBubble && projVec && typeof cam1 !== 'undefined') {
+      activeBubble.timer -= dt;
+      if (activeBubble.timer <= 0) {
+        if (activeBubble.el.parentNode) activeBubble.el.parentNode.removeChild(activeBubble.el);
+        activeBubble = null;
+        return;
+      }
+      projVec.copy(activeBubble.npc.position);
+      projVec.y += 2.65;
+      projVec.project(cam1);
+
+      if (projVec.z > 1) {
+        activeBubble.el.style.display = 'none';
+      } else {
+        activeBubble.el.style.display = 'block';
+        const sx = (projVec.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-projVec.y * 0.5 + 0.5) * window.innerHeight;
+        activeBubble.el.style.left = sx + 'px';
+        activeBubble.el.style.top = sy + 'px';
+      }
+    }
+  }
+  tickPart35Patch();
+})();
+</script>
+<!-- ==========================================
+     EXPANSION PART 36: COLLECTIBLE GOLDEN STARS
+     & MEGA-WORLD SCAVENGER-HUNT TRACKER
+========================================== -->
+<style>
+  #p36-hunt-hud {
+    position: fixed; top: 62px; right: 16px; z-index: 455;
+    width: min(268px, 84vw);
+    background: rgba(15, 23, 42, 0.92); border: 2px solid #facc15;
+    border-radius: 16px; padding: 10px 13px; color: #f8fafc;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); backdrop-filter: blur(6px);
+    font-size: 12px; font-weight: 800; pointer-events: auto;
+  }
+  .p36-head {
+    display: flex; align-items: center; justify-content: space-between;
+    color: #fde047; font-size: 13px; font-weight: 900; margin-bottom: 6px;
+  }
+  .p36-zones {
+    display: flex; flex-direction: column; gap: 3px;
+    font-size: 11px; color: #cbd5e1; margin-bottom: 7px;
+  }
+  .p36-zone-row { display: flex; justify-content: space-between; }
+  .p36-nearest {
+    background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 9px; padding: 5px 8px; color: #7dd3fc; font-size: 11px;
+    margin-bottom: 7px; line-height: 1.3;
+  }
+  .p36-actions { display: flex; gap: 6px; }
+  .p36-btn {
+    flex: 1; background: rgba(250, 204, 21, 0.2); border: 1px solid #facc15;
+    color: #fef08a; border-radius: 8px; padding: 5px 6px; font-size: 11px;
+    font-weight: 900; cursor: pointer;
+  }
+  .p36-btn:active { transform: scale(0.95); }
+</style>
+
+<div id="p36-hunt-hud">
+  <div class="p36-head">
+    <span id="p36-title">⭐ Mega Star Hunt</span>
+    <span id="p36-total">0 / 15</span>
+  </div>
+  <div class="p36-zones" id="p36-zones"></div>
+  <div class="p36-nearest" id="p36-nearest">🧭 Scanning...</div>
+  <div class="p36-actions">
+    <button class="p36-btn" id="p36-ping-btn" onclick="window._p36PingNearest()">📍 Ping Star</button>
+    <button class="p36-btn" id="p36-hide-btn" onclick="window._p36ToggleHUD()">👁️ Hide</button>
+  </div>
+</div>
+
+<script>
+(function initExpansionPart36StarHunt() {
+  "use strict";
+
+  if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
+
+  const SAVE_KEY = 'htk_mega_stars_v1';
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  // 15 Collectible Golden Stars (3 per Part 35 Mega District)
+  const STAR_SPOTS = [
+    // Harbor City (-260, 40)
+    { id: 'hc_1', zone: 'Harbor City',      jpZone: 'ハーバーシティ',   x: -260, y: 2.2, z: 24 },
+    { id: 'hc_2', zone: 'Harbor City',      jpZone: 'ハーバーシティ',   x: -226, y: 2.2, z: 54 },
+    { id: 'hc_3', zone: 'Harbor City',      jpZone: 'ハーバーシティ',   x: -212, y: 4.5, z: 94 },
+    // T.Koi East (265, -30)
+    { id: 'ke_1', zone: 'T.Koi East',       jpZone: 'T.Koi東校舎',     x: 265,  y: 2.2, z: -6 },
+    { id: 'ke_2', zone: 'T.Koi East',       jpZone: 'T.Koi東校舎',     x: 231,  y: 2.2, z: -26 },
+    { id: 'ke_3', zone: 'T.Koi East',       jpZone: 'T.Koi東校舎',     x: 299,  y: 2.2, z: -26 },
+    // Sunny Villas (60, -290)
+    { id: 'sv_1', zone: 'Sunny Villas',     jpZone: 'サニーヴィラ',     x: 8,    y: 2.2, z: -274 },
+    { id: 'sv_2', zone: 'Sunny Villas',     jpZone: 'サニーヴィラ',     x: 60,   y: 2.2, z: -268 },
+    { id: 'sv_3', zone: 'Sunny Villas',     jpZone: 'サニーヴィラ',     x: 112,  y: 2.2, z: -274 },
+    // Whispering Forest (-240, -220)
+    { id: 'wf_1', zone: 'Whispering Forest',jpZone: 'ウィスパリング森', x: -240, y: 2.2, z: -206 },
+    { id: 'wf_2', zone: 'Whispering Forest',jpZone: 'ウィスパリング森', x: -264, y: 2.2, z: -232 },
+    { id: 'wf_3', zone: 'Whispering Forest',jpZone: 'ウィスパリング森', x: -216, y: 2.2, z: -232 },
+    // Sunset Cove (260, 220)
+    { id: 'sc_1', zone: 'Sunset Cove',      jpZone: 'サンセットコーブ', x: 260,  y: 2.2, z: 226 },
+    { id: 'sc_2', zone: 'Sunset Cove',      jpZone: 'サンセットコーブ', x: 216,  y: 2.2, z: 214 },
+    { id: 'sc_3', zone: 'Sunset Cove',      jpZone: 'サンセットコーブ', x: 304,  y: 2.2, z: 214 }
+  ];
+
+  const ZONE_ORDER = [
+    { key: 'Harbor City',       jp: '⚓ ハーバーシティ',   en: '⚓ Harbor City' },
+    { key: 'T.Koi East',        jp: '🏫 T.Koi東校舎',     en: '🏫 T.Koi East' },
+    { key: 'Sunny Villas',      jp: '🏡 サニーヴィラ',     en: '🏡 Sunny Villas' },
+    { key: 'Whispering Forest', jp: '🌲 ウィスパリング森', en: '🌲 Whispering Forest' },
+    { key: 'Sunset Cove',       jp: '🏖️ サンセットコーブ', en: '🏖️ Sunset Cove' }
+  ];
+
+  let collected = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+    if (raw && typeof raw === 'object') collected = raw;
+  } catch (e) {}
+
+  function saveStars() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(collected)); } catch (e) {}
+  }
+
+  // Build 3D Collectible Star Meshes
+  const huntGroup = new THREE.Group();
+  huntGroup.name = 'HALLO_STAR_HUNT_P36';
+  scene.add(huntGroup);
+
+  const starMat = new THREE.MeshStandardMaterial({
+    color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.65,
+    metalness: 0.7, roughness: 0.2
+  });
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0xfef08a, transparent: true, opacity: 0.75, side: THREE.DoubleSide
+  });
+
+  const starNodes = STAR_SPOTS.map(spot => {
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 0), starMat);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.12, 8, 24), ringMat);
+    halo.rotation.x = Math.PI / 2;
+    g.add(core, halo);
+    g.position.set(spot.x, spot.y, spot.z);
+    g.visible = !collected[spot.id];
+    huntGroup.add(g);
+    return { spot, group: g, core, halo };
+  });
+
+  // Optional 3D Beacon Arrow pointing to nearest star
+  const pingBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.45, 65, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
+  );
+  pingBeam.visible = false;
+  scene.add(pingBeam);
+
+  let hudVisible = true;
+  let pingTarget = null;
+  let pingTimer = 0;
+
+  function getNearestUncollected() {
+    if (typeof players === 'undefined' || !players[0]) return null;
+    const p = players[0].mesh.position;
+    let best = null;
+    let bestDist = Infinity;
+    for (let i = 0; i < starNodes.length; i++) {
+      const n = starNodes[i];
+      if (collected[n.spot.id]) continue;
+      const d = Math.hypot(n.spot.x - p.x, n.spot.z - p.z);
+      if (d < bestDist) { bestDist = d; best = { node: n, dist: d }; }
+    }
+    return best;
+  }
+
+  function renderTrackerHUD() {
+    const en = isEN();
+    const gotCount = STAR_SPOTS.filter(s => !!collected[s.id]).length;
+    document.getElementById('p36-title').textContent = en ? '⭐ Mega Star Hunt' : '⭐ 5大エリアスター探し';
+    document.getElementById('p36-total').textContent = `${gotCount} / ${STAR_SPOTS.length}`;
+    document.getElementById('p36-ping-btn').textContent = en ? '📍 Ping Star' : '📍 一番近い星';
+    document.getElementById('p36-hide-btn').textContent = hudVisible ? (en ? '👁️ Hide' : '👁️ 隠す') : (en ? '👁️ Show' : '👁️ 表示');
+
+    document.getElementById('p36-zones').innerHTML = ZONE_ORDER.map(z => {
+      const zSpots = STAR_SPOTS.filter(s => s.zone === z.key);
+      const zGot = zSpots.filter(s => !!collected[s.id]).length;
+      const done = zGot === zSpots.length ? ' style="color:#4ade80;"' : '';
+      return `<div class="p36-zone-row"${done}><span>${en ? z.en : z.jp}</span><span>${zGot}/${zSpots.length}</span></div>`;
+    }).join('');
+
+    const nearEl = document.getElementById('p36-nearest');
+    if (gotCount === STAR_SPOTS.length) {
+      nearEl.textContent = en ? '🏆 All 15 Mega Stars collected!' : '🏆 全15個のスターをコンプリート！';
+      return;
+    }
+    const nearest = getNearestUncollected();
+    if (!nearest) {
+      nearEl.textContent = en ? '🧭 Move to explore' : '🧭 移動して探そう';
+      return;
+    }
+    const zInfo = ZONE_ORDER.find(z => z.key === nearest.node.spot.zone);
+    const zLabel = zInfo ? (en ? zInfo.en : zInfo.jp) : nearest.node.spot.zone;
+    nearEl.textContent = en
+      ? `🧭 Nearest: ${zLabel} (${Math.round(nearest.dist)}m)`
+      : `🧭 最も近い星: ${zLabel} (${Math.round(nearest.dist)}m)`;
+  }
+
+  window._p36PingNearest = function() {
+    const nearest = getNearestUncollected();
+    if (!nearest) {
+      if (typeof showBanner === 'function') {
+        showBanner(isEN() ? '🏆 All 15 Mega Stars are already collected!' : '🏆 すでに全15個のスターを集めています！');
+      }
+      return;
+    }
+    pingTarget = nearest.node.spot;
+    pingTimer = 18;
+    pingBeam.position.set(pingTarget.x, 32.5, pingTarget.z);
+    pingBeam.visible = true;
+    try { AudioSys.sfx(920, 0.14, 'triangle'); } catch (e) {}
+    if (typeof showBanner === 'function') {
+      showBanner(isEN()
+        ? `📍 Beacon set on ${pingTarget.zone} (${Math.round(nearest.dist)}m)`
+        : `📍 ${pingTarget.jpZone} のスターへナビビーム設置 (${Math.round(nearest.dist)}m)`);
+    }
+  };
+
+  window._p36ToggleHUD = function() {
+    hudVisible = !hudVisible;
+    const zones = document.getElementById('p36-zones');
+    const near = document.getElementById('p36-nearest');
+    const ping = document.getElementById('p36-ping-btn');
+    if (zones) zones.style.display = hudVisible ? 'flex' : 'none';
+    if (near) near.style.display = hudVisible ? 'block' : 'none';
+    if (ping) ping.style.display = hudVisible ? 'inline-block' : 'none';
+    renderTrackerHUD();
+  };
+
+  window._p36ResetHunt = function() {
+    collected = {};
+    saveStars();
+    starNodes.forEach(n => { n.group.visible = true; });
+    pingTarget = null;
+    pingBeam.visible = false;
+    renderTrackerHUD();
+    try { AudioSys.sfx(260, 0.14, 'sawtooth'); } catch (e) {}
+    if (typeof showBanner === 'function') {
+      showBanner(isEN() ? '🔄 Mega Star Hunt reset!' : '🔄 5大エリアのスター収集をリセットしました！');
+    }
+  };
+
+  // Options Menu Shortcuts
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    const pingBtn = document.createElement('button');
+    pingBtn.className = 'menu-btn setting';
+    pingBtn.setAttribute('data-nav', 'opt');
+    pingBtn.textContent = '📍 一番近いメガスターをサーチ (M)';
+    pingBtn.onclick = () => {
+      if (typeof closeOptionsMenu === 'function') closeOptionsMenu();
+      window._p36PingNearest();
+    };
+    optGrid.insertBefore(pingBtn, optGrid.lastElementChild);
+
+    const resetBtn = document.createElement('button');
+    resetBtn.className = 'menu-btn danger';
+    resetBtn.setAttribute('data-nav', 'opt');
+    resetBtn.textContent = '🔄 スター収集リセット (Part 36)';
+    resetBtn.onclick = () => window._p36ResetHunt();
+    optGrid.insertBefore(resetBtn, optGrid.lastElementChild);
+  }
+
+  window.addEventListener('keydown', e => {
+    if (typeof state !== 'undefined' && state.mode === 'play' && e.code === 'KeyM') {
+      window._p36PingNearest();
+    }
+  });
+
+  // Main Animation & Pickup Loop
+  const clk = new THREE.Clock();
+  let hudTimer = 0;
+
+  function tickStarHunt() {
+    requestAnimationFrame(tickStarHunt);
+    try {
+      const dt = Math.min(clk.getDelta(), 0.05);
+      const t = clk.elapsedTime;
+      const p1 = (typeof players !== 'undefined' && players[0]) ? players[0].mesh.position : null;
+
+      for (let i = 0; i < starNodes.length; i++) {
+        const n = starNodes[i];
+        if (collected[n.spot.id]) continue;
+        n.core.rotation.y += dt * 1.9;
+        n.group.position.y = n.spot.y + Math.sin(t * 3.1 + i) * 0.35;
+
+        if (p1 && p1.distanceTo(n.group.position) < 3.4) {
+          collected[n.spot.id] = 1;
+          n.group.visible = false;
+          saveStars();
+
+          const gotCount = STAR_SPOTS.filter(s => !!collected[s.id]).length;
+          try {
+            AudioSys.sfx(988, 0.14, 'triangle');
+            setTimeout(() => AudioSys.sfx(1318, 0.25, 'sine'), 110);
+          } catch (e) {}
+
+          if (typeof showBanner === 'function') {
+            if (gotCount === STAR_SPOTS.length) {
+              showBanner(isEN()
+                ? '🏆 MEGA STAR HUNTER COMPLETE! All 15/15 stars collected!'
+                : '🏆 全15個のメガスター制覇！スカベンジャーハント完全クリア！');
+            } else {
+              showBanner(isEN()
+                ? `⭐ Found a star in ${n.spot.zone}! (${gotCount}/15)`
+                : `⭐ ${n.spot.jpZone} でスター獲得！ (${gotCount}/15)`);
+            }
+          }
+          if (pingTarget && pingTarget.id === n.spot.id) {
+            pingTarget = null;
+            pingBeam.visible = false;
+          }
+          renderTrackerHUD();
+        }
+      }
+
+      if (pingTarget) {
+        pingTimer -= dt;
+        pingBeam.rotation.y += dt * 2.5;
+        if (pingTimer <= 0) {
+          pingTarget = null;
+          pingBeam.visible = false;
+        }
+      }
+
+      hudTimer += dt;
+      if (hudTimer >= 0.45) {
+        hudTimer = 0;
+        renderTrackerHUD();
+      }
+    } catch (e) {}
+  }
+
+  renderTrackerHUD();
+  tickStarHunt();
+})();
+</script>
+<!-- ==========================================
+     EXPANSION PART 37: MEGA STAR HUNTER BADGE
+     & GOLDEN PLAYER TRAIL REWARD (15/15)
+========================================== -->
+<style>
+  #p37-badge-hud {
+    position: fixed; bottom: 22px; right: 16px; z-index: 456;
+    background: rgba(15, 23, 42, 0.92); border: 2px solid #94a3b8;
+    border-radius: 14px; padding: 8px 13px; color: #cbd5e1;
+    font-size: 12px; font-weight: 900; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px); pointer-events: auto; cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s, color 0.2s;
+  }
+  #p37-badge-hud.unlocked {
+    border-color: #facc15; color: #fef08a;
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.95), rgba(120, 53, 15, 0.88));
+    box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
+  }
+</style>
+
+<div id="p37-badge-hud" onclick="window._p37ToggleTrail()" title="Click to toggle golden trail">
+  🏅 <span id="p37-badge-txt">Mega Star Badge: Locked (0/15)</span>
+</div>
+
+<script>
+(function initExpansionPart37MegaBadgeTrail() {
+  "use strict";
+
+  if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
+
+  const STAR_KEY = 'htk_mega_stars_v1';
+  const BADGE_KEY = 'htk_mega_hunter_badge_v1';
+  const TOTAL_STARS = 15;
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  const state37 = {
+    unlocked: localStorage.getItem(BADGE_KEY) === '1',
+    trailEnabled: localStorage.getItem(BADGE_KEY) === '1',
+    lastCount: -1,
+    sparks: [],
+    spawnAccum: 0
+  };
+
+  function getCollectedCount() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STAR_KEY) || '{}');
+      if (!raw || typeof raw !== 'object') return 0;
+      return Object.keys(raw).filter(k => !!raw[k]).length;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  // 3D Golden Trail Pool
+  const trailGroup = new THREE.Group();
+  trailGroup.name = 'HALLO_GOLDEN_TRAIL_P37';
+  scene.add(trailGroup);
+
+  const sparkGeo = new THREE.OctahedronGeometry(0.24, 0);
+  const sparkMats = [
+    new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.95 }),
+    new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.9 }),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.85 })
+  ];
+
+  function spawnTrailSpark(pos, idx) {
+    const mesh = new THREE.Mesh(sparkGeo, sparkMats[idx % sparkMats.length]);
+    mesh.position.set(
+      pos.x + (Math.random() - 0.5) * 0.55,
+      pos.y + 0.55 + (Math.random() - 0.5) * 0.35,
+      pos.z + (Math.random() - 0.5) * 0.55
+    );
+    trailGroup.add(mesh);
+    state37.sparks.push({ mesh, life: 0.75, maxLife: 0.75 });
+    if (state37.sparks.length > 54) {
+      const oldest = state37.sparks.shift();
+      trailGroup.remove(oldest.mesh);
+    }
+  }
+
+  function renderBadgeHUD(count) {
+    const hud = document.getElementById('p37-badge-hud');
+    const txt = document.getElementById('p37-badge-txt');
+    if (!hud || !txt) return;
+    hud.classList.toggle('unlocked', state37.unlocked);
+    const trailTag = state37.trailEnabled ? ' ✨' : '';
+    if (isEN()) {
+      txt.textContent = state37.unlocked
+        ? `Mega Star Hunter${trailTag}`
+        : `Mega Star Badge: ${count}/${TOTAL_STARS}`;
+    } else {
+      txt.textContent = state37.unlocked
+        ? `メガスターハンター${trailTag}`
+        : `メガスター徽章: ${count}/${TOTAL_STARS}`;
+    }
+  }
+
+  function checkUnlock(forceAnnounce) {
+    const count = getCollectedCount();
+    const complete = count >= TOTAL_STARS;
+    if (complete && !state37.unlocked) {
+      state37.unlocked = true;
+      state37.trailEnabled = true;
+      try { localStorage.setItem(BADGE_KEY, '1'); } catch (e) {}
+
+      try {
+        AudioSys.sfx(988, 0.16, 'triangle');
+        setTimeout(() => AudioSys.sfx(1318, 0.22, 'sine'), 120);
+        setTimeout(() => AudioSys.sfx(1568, 0.32, 'triangle'), 250);
+      } catch (e) {}
+
+      if (typeof showBanner === 'function') {
+        showBanner(isEN()
+          ? '🏅 MEGA STAR HUNTER BADGE UNLOCKED! Golden Trail equipped!'
+          : '🏅 メガスターハンター徽章を獲得！黄金トレイルが解放されました！');
+      }
+    } else if (forceAnnounce && !complete && typeof showBanner === 'function') {
+      showBanner(isEN()
+        ? `⭐ Collect all 15/15 Mega Stars (${count}/${TOTAL_STARS}) to permanently unlock the badge!`
+        : `⭐ 全15個のスター (${count}/${TOTAL_STARS}) を集めると徽章が正式解放されます！`);
+    }
+    state37.lastCount = count;
+    renderBadgeHUD(count);
+  }
+
+  window._p37ToggleTrail = function() {
+    if (!state37.unlocked) {
+      checkUnlock(true);
+      return;
+    }
+    state37.trailEnabled = !state37.trailEnabled;
+    renderBadgeHUD(getCollectedCount());
+    try { AudioSys.sfx(state37.trailEnabled ? 1046 : 520, 0.1, 'triangle'); } catch (e) {}
+    if (typeof showBanner === 'function') {
+      showBanner(isEN()
+        ? `✨ Golden Trail: ${state37.trailEnabled ? 'ON' : 'OFF'}`
+        : `✨ 黄金トレイル: ${state37.trailEnabled ? 'ON' : 'OFF'}`);
+    }
+  };
+
+  // Add Options Menu Shortcut
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    const trailBtn = document.createElement('button');
+    trailBtn.className = 'menu-btn setting';
+    trailBtn.setAttribute('data-nav', 'opt');
+    trailBtn.textContent = '🏅 メガスター徽章＆黄金トレイル (Part 37)';
+    trailBtn.onclick = () => {
+      if (typeof closeOptionsMenu === 'function') closeOptionsMenu();
+      window._p37ToggleTrail();
+    };
+    optGrid.insertBefore(trailBtn, optGrid.lastElementChild);
+  }
+
+  // Update Loop: Sync Progress + Emit Golden Trail
+  const clk = new THREE.Clock();
+  let syncAccum = 0;
+  let sparkSeq = 0;
+
+  function tickPart37() {
+    requestAnimationFrame(tickPart37);
+    try {
+      const dt = Math.min(clk.getDelta(), 0.05);
+      syncAccum += dt;
+      if (syncAccum >= 0.5) {
+        syncAccum = 0;
+        const c = getCollectedCount();
+        if (c !== state37.lastCount) checkUnlock(false);
+        else renderBadgeHUD(c);
+      }
+
+      const p1 = (typeof players !== 'undefined' && players[0]) ? players[0].mesh.position : null;
+      if (state37.trailEnabled && p1 && (typeof state === 'undefined' || state.mode === 'play')) {
+        state37.spawnAccum += dt;
+        if (state37.spawnAccum >= 0.055) {
+          state37.spawnAccum = 0;
+          spawnTrailSpark(p1, sparkSeq++);
+        }
+      }
+
+      for (let i = state37.sparks.length - 1; i >= 0; i--) {
+        const sp = state37.sparks[i];
+        sp.life -= dt;
+        if (sp.life <= 0) {
+          trailGroup.remove(sp.mesh);
+          state37.sparks.splice(i, 1);
+          continue;
+        }
+        const ratio = sp.life / sp.maxLife;
+        sp.mesh.rotation.y += dt * 5.5;
+        sp.mesh.position.y += dt * 0.7;
+        sp.mesh.scale.setScalar(Math.max(0.05, ratio * 1.15));
+      }
+    } catch (e) {}
+  }
+
+  checkUnlock(false);
+  tickPart37();
+})();
+</script>
+<!-- ==========================================
+     EXPANSION PART 38: CLASSROOM PROGRESS
+     SUMMARY CARD (PNG EXPORT & PRINTABLE)
+========================================== -->
+<style>
+  #p38-modal {
+    position: fixed; inset: 0; z-index: 9910; display: none;
+    background: rgba(7, 11, 24, 0.92); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .p38-card {
+    width: min(760px, 96vw); max-height: 92dvh; overflow-y: auto;
+    background: linear-gradient(145deg, #0f172a, #1e1b4b);
+    border: 3px solid #38bdf8; border-radius: 22px; padding: 18px;
+    box-shadow: 0 0 38px rgba(56, 189, 248, 0.42); color: #f8fafc;
+  }
+  .p38-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .p38-header h2 { font-size: 19px; color: #fde047; margin: 0; }
+  .p38-meta-inputs {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px; margin-bottom: 12px;
+  }
+  .p38-input {
+    background: #0b1120; border: 1.5px solid #38bdf8; border-radius: 10px;
+    padding: 7px 10px; color: #f8fafc; font-size: 12px; font-weight: 700;
+  }
+  .p38-preview {
+    background: #fffbeb; color: #0f172a; border: 4px solid #f59e0b;
+    border-radius: 16px; padding: 16px 18px; box-shadow: inset 0 0 0 2px #fde047;
+  }
+  .p38-sheet-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 10px; border-bottom: 2px solid #d97706; padding-bottom: 8px; margin-bottom: 12px;
+  }
+  .p38-sheet-title { font-size: 20px; font-weight: 900; color: #1e1b4b; }
+  .p38-sheet-sub { font-size: 12px; font-weight: 700; color: #92400e; }
+  .p38-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 8px; margin-bottom: 10px;
+  }
+  .p38-metric {
+    background: #ffffff; border: 1.5px solid #fbbf24; border-radius: 11px;
+    padding: 8px 10px;
+  }
+  .p38-metric-lbl { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+  .p38-metric-val { font-size: 16px; font-weight: 900; color: #0f172a; margin-top: 2px; }
+  .p38-metric-sub { font-size: 11px; color: #475569; margin-top: 1px; }
+  .p38-leaders {
+    background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 10px;
+    padding: 8px 12px; font-size: 12px; font-weight: 800; color: #78350f;
+  }
+  .p38-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 14px;
+  }
+
+  @media print {
+    body > *:not(#p38-modal) { display: none !important; }
+    #p38-modal {
+      position: static !important; display: block !important;
+      background: #fff !important; padding: 0 !important;
+    }
+    .p38-card {
+      width: 100% !important; max-height: none !important;
+      background: #fff !important; border: none !important; box-shadow: none !important;
+      padding: 0 !important;
+    }
+    .p38-header, .p38-meta-inputs, .p38-actions { display: none !important; }
+    .p38-preview { box-shadow: none !important; break-inside: avoid; }
+  }
+</style>
+
+<div id="p38-modal">
+  <div class="p38-card">
+    <div class="p38-header">
+      <h2 id="p38-modal-title">📊 学習サマリーカード (Parts 18, 28, 29, 32, 33, 36, 37)</h2>
+      <button class="cine-btn danger" data-nav="p38" onclick="window._p38Close()">✖ 閉じる (Esc)</button>
+    </div>
+
+    <div class="p38-meta-inputs">
+      <input class="p38-input" id="p38-student-input" type="text" placeholder="Student / 生徒名 (e.g. Ren)" />
+      <input class="p38-input" id="p38-class-input" type="text" placeholder="Class / クラス (e.g. Prime A)" />
+      <input class="p38-input" id="p38-note-input" type="text" placeholder="Teacher Note / コメント" />
+    </div>
+
+    <div class="p38-preview" id="p38-sheet">
+      <div class="p38-sheet-top">
+        <div>
+          <div class="p38-sheet-title" id="p38-sheet-title">HALLO T.KOI GAKUEN — Progress Summary</div>
+          <div class="p38-sheet-sub" id="p38-sheet-meta"></div>
+        </div>
+        <div style="font-size:26px;">🎓🏅</div>
+      </div>
+      <div class="p38-grid" id="p38-grid"></div>
+      <div class="p38-leaders" id="p38-leaders"></div>
+    </div>
+
+    <div class="p38-actions">
+      <button class="menu-btn setting" data-nav="p38" onclick="window._p38Refresh()">🔄 更新</button>
+      <button class="menu-btn setting" data-nav="p38" onclick="window._p38ExportPNG()">🖼️ PNG保存</button>
+      <button class="menu-btn" data-nav="p38" onclick="window._p38Print()">🖨️ 印刷 / PDF</button>
+      <button class="menu-btn danger" data-nav="p38" onclick="window._p38Close()">✖ 閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initExpansionPart38SummaryCard() {
+  "use strict";
+
+  const META_KEY = 'htk_summary_meta_v1';
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  function safeParse(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed !== null && typeof parsed === 'object' ? parsed : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function collectSnapshot() {
+    const p18 = safeParse('htk_gakuen_save_v1', {});
+    const p28 = safeParse('htk_fishing_dex_v1', {});
+    const p29 = safeParse('htk_star_dex_v1', {});
+    const p32Best = Number(localStorage.getItem('htk_vocab_best_v1') || 0);
+    const p33 = safeParse('htk_turn_stars_v1', { roster: [], stars: {} });
+    const p36 = safeParse('htk_mega_stars_v1', {});
+    const p37Unlocked = localStorage.getItem('htk_mega_hunter_badge_v1') === '1';
+
+    const trophyCount = p18.unlocked ? Object.keys(p18.unlocked).filter(k => !!p18.unlocked[k]).length : 0;
+    const playMins = Math.floor(Number(p18.playSeconds || 0) / 60);
+
+    const fishEntries = Object.entries(p28).filter(([, v]) => v && (v.count || v.best));
+    const fishCount = fishEntries.length;
+    const fishMaxCm = fishEntries.reduce((m, [, v]) => Math.max(m, Number(v.best || 0)), 0);
+
+    const starConstCount = Object.keys(p29).filter(k => !!p29[k]).length;
+    const megaStarCount = Object.keys(p36).filter(k => !!p36[k]).length;
+
+    const starMap = p33.stars && typeof p33.stars === 'object' ? p33.stars : {};
+    const roster = Array.isArray(p33.roster) ? p33.roster : Object.keys(starMap);
+    const leaderboard = roster
+      .map(name => ({ name, stars: Number(starMap[name] || 0) }))
+      .sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
+    const totalClassStars = leaderboard.reduce((sum, r) => sum + r.stars, 0);
+
+    return {
+      trophyCount, playMins,
+      fishCount, fishMaxCm,
+      starConstCount,
+      p32Best,
+      leaderboard, totalClassStars,
+      megaStarCount,
+      p37Unlocked
+    };
+  }
+
+  function loadMetaInputs() {
+    const meta = safeParse(META_KEY, { student: '', className: '', note: '' });
+    const sEl = document.getElementById('p38-student-input');
+    const cEl = document.getElementById('p38-class-input');
+    const nEl = document.getElementById('p38-note-input');
+    if (sEl && !sEl.value) sEl.value = meta.student || '';
+    if (cEl && !cEl.value) cEl.value = meta.className || '';
+    if (nEl && !nEl.value) nEl.value = meta.note || '';
+    return {
+      student: (sEl ? sEl.value : '').trim(),
+      className: (cEl ? cEl.value : '').trim(),
+      note: (nEl ? nEl.value : '').trim()
+    };
+  }
+
+  function saveMetaInputs() {
+    const meta = loadMetaInputs();
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+    return meta;
+  }
+
+  function renderSummaryCard() {
+    const en = isEN();
+    const snap = collectSnapshot();
+    const meta = saveMetaInputs();
+    const dateStr = new Date().toLocaleDateString(en ? 'en-US' : 'ja-JP');
+
+    document.getElementById('p38-modal-title').textContent = en
+      ? '📊 Classroom Progress Summary (Parts 18, 28, 29, 32, 33, 36, 37)'
+      : '📊 学習サマリーカード (Parts 18, 28, 29, 32, 33, 36, 37)';
+
+    document.getElementById('p38-sheet-title').textContent = en
+      ? 'HALLO T.KOI GAKUEN — Portfolio Summary'
+      : 'HALLO T.KOI GAKUEN — 学習ポートフォリオ';
+
+    const studentLabel = meta.student || (en ? 'Student' : '生徒');
+    const classLabel = meta.className ? ` • ${meta.className}` : '';
+    document.getElementById('p38-sheet-meta').textContent =
+      `${studentLabel}${classLabel}  |  ${dateStr}`;
+
+    const cards = [
+      {
+        lbl: en ? 'Part 18 • Trophies' : 'Part 18 • トロフィー',
+        val: `${snap.trophyCount} / 12`,
+        sub: en ? `Play time: ${snap.playMins} min` : `プレイ時間: ${snap.playMins}分`
+      },
+      {
+        lbl: en ? 'Part 28 • Sea Dex' : 'Part 28 • 海の生き物図鑑',
+        val: `${snap.fishCount} / 10`,
+        sub: snap.fishMaxCm ? (en ? `Max: ${snap.fishMaxCm} cm` : `最大: ${snap.fishMaxCm}cm`) : (en ? 'No catch yet' : '未記録')
+      },
+      {
+        lbl: en ? 'Part 29 • Constellations' : 'Part 29 • 星座図鑑',
+        val: `${snap.starConstCount} / 8`,
+        sub: en ? 'Rooftop Observatory' : '屋上天体観測'
+      },
+      {
+        lbl: en ? 'Part 32 • Vocab Quiz' : 'Part 32 • 英単語クイズ',
+        val: `${snap.p32Best} pts`,
+        sub: en ? 'Personal best score' : 'ハイスコア'
+      },
+      {
+        lbl: en ? 'Part 33 • Star Board' : 'Part 33 • スターランキング',
+        val: `${snap.totalClassStars} ⭐`,
+        sub: en ? `${snap.leaderboard.length} students` : `登録${snap.leaderboard.length}名`
+      },
+      {
+        lbl: en ? 'Part 36–37 • Mega Hunt' : 'Part 36–37 • メガスター＆徽章',
+        val: `${snap.megaStarCount} / 15 ⭐`,
+        sub: snap.p37Unlocked
+          ? (en ? '🏅 Badge Unlocked' : '🏅 徽章解放済み')
+          : (en ? '🔒 Locked' : '🔒 未解放')
+      }
+    ];
+
+    document.getElementById('p38-grid').innerHTML = cards.map(c => `
+      <div class="p38-metric">
+        <div class="p38-metric-lbl">${c.lbl}</div>
+        <div class="p38-metric-val">${c.val}</div>
+        <div class="p38-metric-sub">${c.sub}</div>
+      </div>
+    `).join('');
+
+    const top3 = snap.leaderboard.slice(0, 3);
+    const topTxt = top3.length
+      ? top3.map((r, i) => `${['🥇', '🥈', '🥉'][i]} ${r.name} (${r.stars}⭐)`).join('  •  ')
+      : (en ? 'No star leaderboard entries yet.' : 'スターランキング記録なし');
+
+    const noteLine = meta.note
+      ? `<div style="margin-top:5px;color:#1e293b;">📝 ${meta.note}</div>`
+      : '';
+
+    document.getElementById('p38-leaders').innerHTML =
+      `${en ? 'Top 3 Stars:' : 'トップ3:'} ${topTxt}${noteLine}`;
+  }
+
+  function exportSummaryPNG() {
+    const snap = collectSnapshot();
+    const meta = saveMetaInputs();
+    const en = isEN();
+    const dateStr = new Date().toLocaleDateString(en ? 'en-US' : 'ja-JP');
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1280;
+    canvas.height = 760;
+    const g = canvas.getContext('2d');
+
+    g.fillStyle = '#fffbeb';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.strokeStyle = '#d97706';
+    g.lineWidth = 18;
+    g.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+    g.fillStyle = '#1e1b4b';
+    g.font = '900 42px sans-serif';
+    g.fillText('HALLO T.KOI GAKUEN — PROGRESS SUMMARY', 68, 108);
+
+    g.fillStyle = '#92400e';
+    g.font = '700 24px sans-serif';
+    const subLine = `${meta.student || (en ? 'Student' : '生徒')}${meta.className ? ' • ' + meta.className : ''}  |  ${dateStr}`;
+    g.fillText(subLine, 68, 152);
+
+    const items = [
+      ['Part 18 • Trophies', `${snap.trophyCount} / 12 (${snap.playMins}m)`],
+      ['Part 28 • Sea Dex', `${snap.fishCount} / 10 (Max ${snap.fishMaxCm}cm)`],
+      ['Part 29 • Stars', `${snap.starConstCount} / 8`],
+      ['Part 32 • Vocab Best', `${snap.p32Best} pts`],
+      ['Part 33 • Class Stars', `${snap.totalClassStars} ⭐`],
+      ['Part 36–37 • Badge', `${snap.megaStarCount}/15 • ${snap.p37Unlocked ? 'UNLOCKED' : 'LOCKED'}`]
+    ];
+
+    items.forEach((it, idx) => {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      const x = 68 + col * 388;
+      const y = 198 + row * 176;
+      g.fillStyle = '#ffffff';
+      g.fillRect(x, y, 366, 148);
+      g.strokeStyle = '#f59e0b';
+      g.lineWidth = 3;
+      g.strokeRect(x, y, 366, 148);
+
+      g.fillStyle = '#64748b';
+      g.font = '800 20px sans-serif';
+      g.fillText(it[0], x + 22, y + 46);
+
+      g.fillStyle = '#0f172a';
+      g.font = '900 32px sans-serif';
+      g.fillText(it[1], x + 22, y + 104);
+    });
+
+    const top3 = snap.leaderboard.slice(0, 3).map((r, i) => `#${i + 1} ${r.name} (${r.stars}⭐)`).join('   ');
+    g.fillStyle = '#fef3c7';
+    g.fillRect(68, 578, 1144, 112);
+    g.strokeStyle = '#d97706';
+    g.lineWidth = 2;
+    g.strokeRect(68, 578, 1144, 112);
+
+    g.fillStyle = '#78350f';
+    g.font = '800 23px sans-serif';
+    g.fillText(`Top 3: ${top3 || 'No entries'}`, 92, 626);
+    if (meta.note) {
+      g.fillStyle = '#1e293b';
+      g.font = '700 21px sans-serif';
+      g.fillText(`Note: ${meta.note.slice(0, 72)}`, 92, 666);
+    }
+
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = 'HALLO_TKOI_GAKUEN_SUMMARY_' + Date.now() + '.png';
+    link.click();
+
+    try { AudioSys.sfx(1046, 0.18, 'triangle'); } catch (e) {}
+    if (typeof showBanner === 'function') {
+      showBanner(isEN() ? '🖼️ Progress summary PNG downloaded!' : '🖼️ 学習サマリーカード (PNG) を保存しました！');
+    }
+  }
+
+  function openP38Modal() {
+    if (typeof state !== 'undefined') state.mode = 'p38';
+    document.getElementById('p38-modal').style.display = 'flex';
+    renderSummaryCard();
+    if (typeof GPNav !== 'undefined' && GPNav.set) GPNav.set('[data-nav="p38"]', 2);
+  }
+
+  window._p38Refresh = renderSummaryCard;
+  window._p38ExportPNG = exportSummaryPNG;
+  window._p38Print = () => {
+    renderSummaryCard();
+    window.print();
+  };
+  window._p38Close = () => {
+    document.getElementById('p38-modal').style.display = 'none';
+    if (typeof state !== 'undefined') {
+      state.mode = 'play';
+      state.interactCooldown = 0.5;
+    }
+    if (typeof GPNav !== 'undefined' && GPNav.clear) GPNav.clear();
+  };
+
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    const b = document.createElement('button');
+    b.className = 'menu-btn setting';
+    b.setAttribute('data-nav', 'opt');
+    b.textContent = '📊 学習サマリーカード (Part 38)';
+    b.onclick = () => {
+      if (typeof closeOptionsMenu === 'function') closeOptionsMenu();
+      openP38Modal();
+    };
+    optGrid.insertBefore(b, optGrid.lastElementChild);
+  }
+
+  const origBack = window.handleBackButton;
+  window.handleBackButton = function() {
+    if (typeof state !== 'undefined' && state.mode === 'p38') window._p38Close();
+    else if (origBack) origBack();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.shiftKey && e.code === 'KeyS') {
+      e.preventDefault();
+      openP38Modal();
+    } else if (e.code === 'Escape' && document.getElementById('p38-modal').style.display === 'flex') {
+      window._p38Close();
+    }
+  });
+})();
+</script>
+<!-- ==========================================
+     EXPANSION PART 39: CSV IMPORT & EXPORT
+     FOR PART 33 ROSTER & STAR LEADERBOARD
+========================================== -->
+<style>
+  #p39-modal {
+    position: fixed; inset: 0; z-index: 9920; display: none;
+    background: rgba(7, 11, 24, 0.92); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .p39-card {
+    width: min(700px, 96vw); max-height: 92dvh; overflow-y: auto;
+    background: linear-gradient(145deg, #0f172a, #1e1b4b);
+    border: 3px solid #4ade80; border-radius: 22px; padding: 18px;
+    box-shadow: 0 0 36px rgba(74, 222, 128, 0.35); color: #f8fafc;
+  }
+  .p39-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .p39-header h2 { font-size: 19px; color: #fde047; margin: 0; }
+  .p39-toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;
+  }
+  .p39-textarea {
+    width: 100%; min-height: 185px; box-sizing: border-box;
+    background: #0b1120; color: #e2e8f0; border: 1.5px solid #38bdf8;
+    border-radius: 12px; padding: 10px 12px; font-family: monospace; font-size: 12.5px;
+    resize: vertical;
+  }
+  .p39-status {
+    margin-top: 8px; font-size: 12.5px; font-weight: 800; color: #7dd3fc;
+    min-height: 20px;
+  }
+  .p39-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px;
+  }
+</style>
+
+<div id="p39-modal">
+  <div class="p39-card">
+    <div class="p39-header">
+      <h2 id="p39-title">📄 Part 33 名簿・スター CSV入出力</h2>
+      <button class="cine-btn danger" data-nav="p39" onclick="window._p39Close()">✖ 閉じる (Esc)</button>
+    </div>
+
+    <div class="p39-toolbar">
+      <button class="cine-btn" onclick="window._p39LoadFromStorage()">🔄 現在データを表示</button>
+      <label class="cine-btn" style="cursor:pointer;">
+        📂 CSVファイル選択
+        <input id="p39-file-input" type="file" accept=".csv,.txt,text/csv" style="display:none;" onchange="window._p39HandleFile(this)" />
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#fde047;margin-left:auto;">
+        <input id="p39-merge-chk" type="checkbox" checked />
+        <span id="p39-merge-lbl">既存と合算 (Merge)</span>
+      </label>
+    </div>
+
+    <textarea class="p39-textarea" id="p39-csv-text" spellcheck="false" placeholder="student,stars&#10;Hana,5&#10;Ren,3"></textarea>
+    <div class="p39-status" id="p39-status"></div>
+
+    <div class="p39-actions">
+      <button class="menu-btn setting" data-nav="p39" onclick="window._p39ImportCSV()">📥 CSV読み込み (保存)</button>
+      <button class="menu-btn setting" data-nav="p39" onclick="window._p39ExportCSV()">📤 CSV書き出し</button>
+      <button class="menu-btn danger" data-nav="p39" onclick="window._p39Close()">✖ 閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initExpansionPart39RosterCSV() {
+  "use strict";
+
+  const P33_KEY = 'htk_turn_stars_v1';
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  function readP33() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(P33_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        return {
+          roster: Array.isArray(raw.roster) ? raw.roster.slice() : [],
+          stars: raw.stars && typeof raw.stars === 'object' ? Object.assign({}, raw.stars) : {},
+          fairMode: typeof raw.fairMode === 'boolean' ? raw.fairMode : true
+        };
+      }
+    } catch (e) {}
+    return { roster: [], stars: {}, fairMode: true };
+  }
+
+  function writeP33(data) {
+    try { localStorage.setItem(P33_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function escapeCSVCell(v) {
+    const s = String(v ?? '');
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function splitCSVLine(line) {
+    const cols = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === ',' && !inQuotes) {
+        cols.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cols.push(cur.trim());
+    return cols;
+  }
+
+  function buildCSVString(data) {
+    const names = Array.from(new Set([...data.roster, ...Object.keys(data.stars)]));
+    const rows = names
+      .map(name => ({ name, stars: Math.max(0, Number(data.stars[name] || 0)) }))
+      .sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
+
+    const lines = ['student,stars'];
+    rows.forEach(r => lines.push(`${escapeCSVCell(r.name)},${r.stars}`));
+    return lines.join('\n');
+  }
+
+  function parseCSVRows(text) {
+    const clean = String(text || '').replace(/^\uFEFF/, '');
+    const rawLines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const entries = [];
+    const seen = new Set();
+
+    rawLines.forEach((line, idx) => {
+      const cols = splitCSVLine(line);
+      const name = (cols[0] || '').trim();
+      if (!name) return;
+
+      const col1 = (cols[1] || '').trim().toLowerCase();
+      if (idx === 0 && /^(student|name|生徒|名前)$/i.test(name) && (col1 === '' || /^(stars|star|score|スター)$/i.test(col1))) {
+        return;
+      }
+
+      const parsedStars = Number.isFinite(Number(cols[1])) ? Math.max(0, Math.floor(Number(cols[1]))) : 0;
+      if (seen.has(name)) {
+        const existing = entries.find(e => e.name === name);
+        if (existing) existing.stars = parsedStars;
+      } else {
+        seen.add(name);
+        entries.push({ name, stars: parsedStars });
+      }
+    });
+
+    return entries;
+  }
+
+  function setStatus(msg, isErr) {
+    const el = document.getElementById('p39-status');
+    if (!el) return;
+    el.style.color = isErr ? '#f87171' : '#4ade80';
+    el.textContent = msg;
+  }
+
+  function syncLabels() {
+    const en = isEN();
+    const t = document.getElementById('p39-title');
+    const m = document.getElementById('p39-merge-lbl');
+    if (t) t.textContent = en ? '📄 Part 33 Roster & Star CSV Import/Export' : '📄 Part 33 名簿・スター CSV入出力';
+    if (m) m.textContent = en ? 'Merge with existing' : '既存と合算 (Merge)';
+  }
+
+  window._p39LoadFromStorage = function() {
+    syncLabels();
+    const data = readP33();
+    const ta = document.getElementById('p39-csv-text');
+    if (ta) ta.value = buildCSVString(data);
+    setStatus(isEN() ? `Loaded ${data.roster.length} students.` : `${data.roster.length}名のデータを表示しました。`, false);
+  };
+
+  window._p39HandleFile = function(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const ta = document.getElementById('p39-csv-text');
+      if (ta) ta.value = String(reader.result || '');
+      setStatus(isEN() ? `Loaded file: ${file.name}` : `ファイル読込完了: ${file.name}`, false);
+    };
+    reader.readAsText(file, 'UTF-8');
+    input.value = '';
+  };
+
+  window._p39ImportCSV = function() {
+    const ta = document.getElementById('p39-csv-text');
+    const merge = !!document.getElementById('p39-merge-chk')?.checked;
+    const rows = parseCSVRows(ta ? ta.value : '');
+    if (!rows.length) {
+      setStatus(isEN() ? 'No valid student rows found.' : '有効な生徒行が見つかりませんでした。', true);
+      return;
+    }
+
+    const current = readP33();
+    const nextRoster = merge ? current.roster.slice() : [];
+    const nextStars = merge ? Object.assign({}, current.stars) : {};
+
+    rows.forEach(r => {
+      if (!nextRoster.includes(r.name)) nextRoster.push(r.name);
+      nextStars[r.name] = merge
+        ? Math.max(0, Number(nextStars[r.name] || 0) + r.stars)
+        : r.stars;
+    });
+
+    writeP33({
+      roster: nextRoster,
+      stars: nextStars,
+      fairMode: current.fairMode
+    });
+
+    const msg = isEN()
+      ? `Imported ${rows.length} rows (${merge ? 'merged' : 'replaced'}). Reload or open Part 33 to view.`
+      : `${rows.length}件を${merge ? '合算' : '上書き'}保存しました（Part 33に反映）。`;
+    setStatus(msg, false);
+    try { AudioSys.sfx(988, 0.14, 'triangle'); } catch (e) {}
+    if (typeof showBanner === 'function') showBanner(`📥 ${msg}`);
+  };
+
+  window._p39ExportCSV = function() {
+    const data = readP33();
+    const csv = buildCSVString(data);
+    const ta = document.getElementById('p39-csv-text');
+    if (ta) ta.value = csv;
+
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'HALLO_TKOI_GAKUEN_ROSTER_' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    setStatus(isEN() ? 'CSV file downloaded.' : 'CSVファイルをダウンロードしました。', false);
+    try { AudioSys.sfx(1046, 0.14, 'triangle'); } catch (e) {}
+  };
+
+  function openP39Modal() {
+    if (typeof state !== 'undefined') state.mode = 'p39';
+    document.getElementById('p39-modal').style.display = 'flex';
+    window._p39LoadFromStorage();
+    if (typeof GPNav !== 'undefined' && GPNav.set) GPNav.set('[data-nav="p39"]', 2);
+  }
+
+  window._p39Close = function() {
+    document.getElementById('p39-modal').style.display = 'none';
+    if (typeof state !== 'undefined') {
+      state.mode = 'play';
+      state.interactCooldown = 0.5;
+    }
+    if (typeof GPNav !== 'undefined' && GPNav.clear) GPNav.clear();
+  };
+
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    const b = document.createElement('button');
+    b.className = 'menu-btn setting';
+    b.setAttribute('data-nav', 'opt');
+    b.textContent = '📄 名簿CSV入出力 (Part 39)';
+    b.onclick = () => {
+      if (typeof closeOptionsMenu === 'function') closeOptionsMenu();
+      openP39Modal();
+    };
+    optGrid.insertBefore(b, optGrid.lastElementChild);
+  }
+
+  const origBack = window.handleBackButton;
+  window.handleBackButton = function() {
+    if (typeof state !== 'undefined' && state.mode === 'p39') window._p39Close();
+    else if (origBack) origBack();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.shiftKey && e.code === 'KeyC') {
+      e.preventDefault();
+      openP39Modal();
+    } else if (e.code === 'Escape' && document.getElementById('p39-modal').style.display === 'flex') {
+      window._p39Close();
+    }
+  });
+})();
+</script>
+<!-- ==========================================
+     EXPANSION PART 40: SINGLE JSON BACKUP &
+     RESTORE FOR PARTS 18, 28, 29, 31-33, 36-38
+========================================== -->
+<style>
+  #p40-modal {
+    position: fixed; inset: 0; z-index: 9930; display: none;
+    background: rgba(7, 11, 24, 0.92); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .p40-card {
+    width: min(740px, 96vw); max-height: 92dvh; overflow-y: auto;
+    background: linear-gradient(145deg, #0f172a, #1e1b4b);
+    border: 3px solid #facc15; border-radius: 22px; padding: 18px;
+    box-shadow: 0 0 38px rgba(250, 204, 21, 0.35); color: #f8fafc;
+  }
+  .p40-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .p40-header h2 { font-size: 19px; color: #fde047; margin: 0; }
+  .p40-toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;
+  }
+  .p40-textarea {
+    width: 100%; min-height: 210px; box-sizing: border-box;
+    background: #0b1120; color: #e2e8f0; border: 1.5px solid #38bdf8;
+    border-radius: 12px; padding: 10px 12px; font-family: monospace; font-size: 12px;
+    resize: vertical;
+  }
+  .p40-status {
+    margin-top: 8px; font-size: 12.5px; font-weight: 800; color: #7dd3fc;
+    min-height: 20px;
+  }
+  .p40-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px;
+  }
+</style>
+
+<div id="p40-modal">
+  <div class="p40-card">
+    <div class="p40-header">
+      <h2 id="p40-title">🗄️ 全セーブ JSONバックアップ＆復元 (Part 40)</h2>
+      <button class="cine-btn danger" data-nav="p40" onclick="window._p40Close()">✖ 閉じる (Esc)</button>
+    </div>
+
+    <div class="p40-toolbar">
+      <button class="cine-btn" onclick="window._p40LoadBundle()">🔄 現在のセーブを表示</button>
+      <label class="cine-btn" style="cursor:pointer;">
+        📂 JSONファイル選択
+        <input id="p40-file-input" type="file" accept=".json,application/json" style="display:none;" onchange="window._p40HandleFile(this)" />
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#fde047;margin-left:auto;">
+        <input id="p40-merge-chk" type="checkbox" checked />
+        <span id="p40-merge-lbl">既存を保持してマージ (Merge)</span>
+      </label>
+    </div>
+
+    <textarea class="p40-textarea" id="p40-json-text" spellcheck="false" placeholder='{"schema":"hallo_tkoi_gakuen_backup_v1","saves":{...}}'></textarea>
+    <div class="p40-status" id="p40-status"></div>
+
+    <div class="p40-actions">
+      <button class="menu-btn setting" data-nav="p40" onclick="window._p40ImportJSON()">📥 JSON読み込み (復元)</button>
+      <button class="menu-btn setting" data-nav="p40" onclick="window._p40ExportJSON()">📤 JSON書き出し</button>
+      <button class="menu-btn danger" data-nav="p40" onclick="window._p40Close()">✖ 閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initExpansionPart40JsonBackup() {
+  "use strict";
+
+  const SCHEMA_ID = 'hallo_tkoi_gakuen_backup_v1';
+  const SAVE_KEYS = [
+    'htk_gakuen_save_v1',       // Part 18
+    'htk_fishing_dex_v1',       // Part 28
+    'htk_star_dex_v1',          // Part 29
+    'htk_lang_v2',              // Part 31
+    'htk_vocab_best_v1',        // Part 32
+    'htk_turn_stars_v1',        // Part 33
+    'htk_mega_stars_v1',        // Part 36
+    'htk_mega_hunter_badge_v1', // Part 37
+    'htk_summary_meta_v1'       // Part 38
+  ];
+
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  function buildBackupBundle() {
+    const saves = {};
+    SAVE_KEYS.forEach(key => {
+      try {
+        const val = localStorage.getItem(key);
+        saves[key] = val === null ? null : val;
+      } catch (e) {
+        saves[key] = null;
+      }
+    });
+    return {
+      schema: SCHEMA_ID,
+      exportedAt: new Date().toISOString(),
+      parts: [18, 28, 29, 31, 32, 33, 36, 37, 38],
+      saves
+    };
+  }
+
+  function setStatus(msg, isErr) {
+    const el = document.getElementById('p40-status');
+    if (!el) return;
+    el.style.color = isErr ? '#f87171' : '#4ade80';
+    el.textContent = msg;
+  }
+
+  function syncLabels() {
+    const en = isEN();
+    const t = document.getElementById('p40-title');
+    const m = document.getElementById('p40-merge-lbl');
+    if (t) t.textContent = en ? '🗄️ Full Save JSON Backup & Restore (Part 40)' : '🗄️ 全セーブ JSONバックアップ＆復元 (Part 40)';
+    if (m) m.textContent = en ? 'Merge with existing' : '既存を保持してマージ (Merge)';
+  }
+
+  function tryParseJSON(raw) {
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function mergeObjectMaps(existingStr, incomingStr, numericMode) {
+    const base = tryParseJSON(existingStr || '') || {};
+    const inc = tryParseJSON(incomingStr || '') || {};
+    if (numericMode === 'max') {
+      const out = Object.assign({}, base);
+      Object.keys(inc).forEach(k => {
+        if (typeof inc[k] === 'number' && typeof out[k] === 'number') {
+          out[k] = Math.max(out[k], inc[k]);
+        } else if (inc[k] && typeof inc[k] === 'object' && out[k] && typeof out[k] === 'object') {
+          out[k] = Object.assign({}, out[k], {
+            count: Math.max(Number(out[k].count || 0), Number(inc[k].count || 0)),
+            best: Math.max(Number(out[k].best || 0), Number(inc[k].best || 0))
+          });
+        } else {
+          out[k] = inc[k];
+        }
+      });
+      return JSON.stringify(out);
+    }
+    return JSON.stringify(Object.assign({}, base, inc));
+  }
+
+  window._p40LoadBundle = function() {
+    syncLabels();
+    const bundle = buildBackupBundle();
+    const ta = document.getElementById('p40-json-text');
+    if (ta) ta.value = JSON.stringify(bundle, null, 2);
+    const present = SAVE_KEYS.filter(k => bundle.saves[k] !== null).length;
+    setStatus(
+      isEN() ? `Loaded ${present}/${SAVE_KEYS.length} save keys.` : `${present}/${SAVE_KEYS.length}個のセーブキーを表示しました。`,
+      false
+    );
+  };
+
+  window._p40HandleFile = function(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const ta = document.getElementById('p40-json-text');
+      if (ta) ta.value = String(reader.result || '');
+      setStatus(isEN() ? `Loaded file: ${file.name}` : `ファイル読込完了: ${file.name}`, false);
+    };
+    reader.readAsText(file, 'UTF-8');
+    input.value = '';
+  };
+
+  window._p40ImportJSON = function() {
+    const ta = document.getElementById('p40-json-text');
+    const merge = !!document.getElementById('p40-merge-chk')?.checked;
+    const parsed = tryParseJSON((ta ? ta.value : '').trim());
+
+    if (!parsed || typeof parsed !== 'object' || !parsed.saves || typeof parsed.saves !== 'object') {
+      setStatus(isEN() ? 'Invalid JSON backup format.' : 'JSONバックアップの形式が正しくありません。', true);
+      return;
+    }
+
+    let restored = 0;
+    SAVE_KEYS.forEach(key => {
+      if (!Object.prototype.hasOwnProperty.call(parsed.saves, key)) return;
+      const incoming = parsed.saves[key];
+      if (incoming === null || incoming === undefined) {
+        if (!merge) {
+          try { localStorage.removeItem(key); } catch (e) {}
+        }
+        return;
+      }
+
+      const incomingStr = typeof incoming === 'string' ? incoming : JSON.stringify(incoming);
+      let finalStr = incomingStr;
+
+      if (merge) {
+        const currentStr = localStorage.getItem(key);
+        if (key === 'htk_vocab_best_v1') {
+          finalStr = String(Math.max(Number(currentStr || 0), Number(incomingStr || 0)));
+        } else if (key === 'htk_mega_hunter_badge_v1') {
+          finalStr = (currentStr === '1' || incomingStr === '1') ? '1' : '0';
+        } else if (key === 'htk_turn_stars_v1') {
+          const curObj = tryParseJSON(currentStr || '') || { roster: [], stars: {}, fairMode: true };
+          const incObj = tryParseJSON(incomingStr || '') || { roster: [], stars: {}, fairMode: true };
+          const roster = Array.from(new Set([...(curObj.roster || []), ...(incObj.roster || [])]));
+          const stars = Object.assign({}, curObj.stars || {});
+          Object.keys(incObj.stars || {}).forEach(name => {
+            stars[name] = Math.max(Number(stars[name] || 0), Number(incObj.stars[name] || 0));
+          });
+          finalStr = JSON.stringify({ roster, stars, fairMode: incObj.fairMode ?? curObj.fairMode ?? true });
+        } else if (key === 'htk_fishing_dex_v1') {
+          finalStr = mergeObjectMaps(currentStr, incomingStr, 'max');
+        } else if (key === 'htk_star_dex_v1' || key === 'htk_mega_stars_v1' || key === 'htk_summary_meta_v1') {
+          finalStr = mergeObjectMaps(currentStr, incomingStr, 'assign');
+        } else if (key === 'htk_gakuen_save_v1') {
+          const curObj = tryParseJSON(currentStr || '') || {};
+          const incObj = tryParseJSON(incomingStr || '') || {};
+          finalStr = JSON.stringify(Object.assign({}, curObj, incObj, {
+            unlocked: Object.assign({}, curObj.unlocked || {}, incObj.unlocked || {}),
+            playSeconds: Math.max(Number(curObj.playSeconds || 0), Number(incObj.playSeconds || 0))
+          }));
+        }
+      }
+
+      try {
+        localStorage.setItem(key, finalStr);
+        restored++;
+      } catch (e) {}
+    });
+
+    const msg = isEN()
+      ? `Restored ${restored} keys (${merge ? 'merged' : 'replaced'}). Reload to sync all modules.`
+      : `${restored}個のセーブを${merge ? 'マージ' : '上書き'}復元しました（再読み込みで全反映）。`;
+    setStatus(msg, false);
+    try { AudioSys.sfx(1046, 0.16, 'triangle'); } catch (e) {}
+    if (typeof showBanner === 'function') showBanner(`🗄️ ${msg}`);
+  };
+
+  window._p40ExportJSON = function() {
+    const bundle = buildBackupBundle();
+    const text = JSON.stringify(bundle, null, 2);
+    const ta = document.getElementById('p40-json-text');
+    if (ta) ta.value = text;
+
+    const blob = new Blob([text], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'HALLO_TKOI_GAKUEN_BACKUP_' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    setStatus(isEN() ? 'JSON backup downloaded.' : 'JSONバックアップをダウンロードしました。', false);
+    try { AudioSys.sfx(1174, 0.16, 'triangle'); } catch (e) {}
+  };
+
+  function openP40Modal() {
+    if (typeof state !== 'undefined') state.mode = 'p40';
+    document.getElementById('p40-modal').style.display = 'flex';
+    window._p40LoadBundle();
+    if (typeof GPNav !== 'undefined' && GPNav.set) GPNav.set('[data-nav="p40"]', 2);
+  }
+
+  window._p40Close = function() {
+    document.getElementById('p40-modal').style.display = 'none';
+    if (typeof state !== 'undefined') {
+      state.mode = 'play';
+      state.interactCooldown = 0.5;
+    }
+    if (typeof GPNav !== 'undefined' && GPNav.clear) GPNav.clear();
+  };
+
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    const b = document.createElement('button');
+    b.className = 'menu-btn setting';
+    b.setAttribute('data-nav', 'opt');
+    b.textContent = '🗄️ 全セーブJSON入出力 (Part 40)';
+    b.onclick = () => {
+      if (typeof closeOptionsMenu === 'function') closeOptionsMenu();
+      openP40Modal();
+    };
+    optGrid.insertBefore(b, optGrid.lastElementChild);
+  }
+
+  const origBack = window.handleBackButton;
+  window.handleBackButton = function() {
+    if (typeof state !== 'undefined' && state.mode === 'p40') window._p40Close();
+    else if (origBack) origBack();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.shiftKey && e.code === 'KeyB') {
+      e.preventDefault();
+      openP40Modal();
+    } else if (e.code === 'Escape' && document.getElementById('p40-modal').style.display === 'flex') {
+      window._p40Close();
+    }
+  });
+})();
+</script>
+<!-- ==========================================
+     EXPANSION PART 41: URL HASH PRESET
+     ENCODER / DECODER FOR PART 33 ROSTER & STARS
+========================================== -->
+<style>
+  #p41-modal {
+    position: fixed; inset: 0; z-index: 9940; display: none;
+    background: rgba(7, 11, 24, 0.92); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .p41-card {
+    width: min(720px, 96vw); max-height: 92dvh; overflow-y: auto;
+    background: linear-gradient(145deg, #0f172a, #1e1b4b);
+    border: 3px solid #38bdf8; border-radius: 22px; padding: 18px;
+    box-shadow: 0 0 38px rgba(56, 189, 248, 0.35); color: #f8fafc;
+  }
+  .p41-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .p41-header h2 { font-size: 19px; color: #fde047; margin: 0; }
+  .p41-toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;
+  }
+  .p41-textarea {
+    width: 100%; min-height: 120px; box-sizing: border-box;
+    background: #0b1120; color: #e2e8f0; border: 1.5px solid #38bdf8;
+    border-radius: 12px; padding: 10px 12px; font-family: monospace; font-size: 12px;
+    resize: vertical; word-break: break-all;
+  }
+  .p41-status {
+    margin-top: 8px; font-size: 12.5px; font-weight: 800; color: #7dd3fc;
+    min-height: 20px;
+  }
+  .p41-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px;
+  }
+</style>
+
+<div id="p41-modal">
+  <div class="p41-card">
+    <div class="p41-header">
+      <h2 id="p41-title">🔗 Part 33 名簿・スター URL共有 (Part 41)</h2>
+      <button class="cine-btn danger" data-nav="p41" onclick="window._p41Close()">✖ 閉じる (Esc)</button>
+    </div>
+
+    <div class="p41-toolbar">
+      <button class="cine-btn" onclick="window._p41GenerateURL()">🔗 共有URL生成</button>
+      <button class="cine-btn" onclick="window._p41CopyURL()">📋 コピー</button>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#fde047;margin-left:auto;">
+        <input id="p41-merge-chk" type="checkbox" checked />
+        <span id="p41-merge-lbl">既存を保持してマージ (Merge)</span>
+      </label>
+    </div>
+
+    <textarea class="p41-textarea" id="p41-url-text" spellcheck="false" placeholder="https://example.com/#htk_roster=..."></textarea>
+    <div class="p41-status" id="p41-status"></div>
+
+    <div class="p41-actions">
+      <button class="menu-btn setting" data-nav="p41" onclick="window._p41ApplyInput()">📥 URL / ハッシュから復元</button>
+      <button class="menu-btn danger" data-nav="p41" onclick="window._p41ClearHash()">🧹 ハッシュ削除</button>
+      <button class="menu-btn danger" data-nav="p41" onclick="window._p41Close()">✖ 閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initExpansionPart41HashPreset() {
+  "use strict";
+
+  const P33_KEY = 'htk_turn_stars_v1';
+  const HASH_PREFIX = '#htk_roster=';
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  function readP33() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(P33_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        return {
+          roster: Array.isArray(raw.roster) ? raw.roster.slice() : [],
+          stars: raw.stars && typeof raw.stars === 'object' ? Object.assign({}, raw.stars) : {},
+          fairMode: typeof raw.fairMode === 'boolean' ? raw.fairMode : true
+        };
+      }
+    } catch (e) {}
+    return { roster: [], stars: {}, fairMode: true };
+  }
+
+  function writeP33(data) {
+    try { localStorage.setItem(P33_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function encodePreset(data) {
+    const payload = {
+      v: 1,
+      r: Array.from(new Set([...(data.roster || []), ...Object.keys(data.stars || {})])),
+      s: data.stars || {},
+      f: data.fairMode !== false ? 1 : 0
+    };
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodePreset(encoded) {
+    if (!encoded || typeof encoded !== 'string') return null;
+    const clean = encoded.trim().replace(/-/g, '+').replace(/_/g, '/');
+    const pad = clean.length % 4 ? '='.repeat(4 - (clean.length % 4)) : '';
+    const bin = atob(clean + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const json = new TextDecoder().decode(bytes);
+    const obj = JSON.parse(json);
+    if (!obj || typeof obj !== 'object') return null;
+
+    const stars = {};
+    if (obj.s && typeof obj.s === 'object') {
+      Object.keys(obj.s).forEach(k => {
+        const name = String(k).trim();
+        if (name) stars[name] = Math.max(0, Math.floor(Number(obj.s[k]) || 0));
+      });
+    }
+    const roster = Array.isArray(obj.r)
+      ? obj.r.map(n => String(n).trim()).filter(Boolean)
+      : Object.keys(stars);
+    Object.keys(stars).forEach(n => {
+      if (!roster.includes(n)) roster.push(n);
+    });
+
+    return {
+      roster,
+      stars,
+      fairMode: obj.f === 0 ? false : true
+    };
+  }
+
+  function extractEncodedFromInput(raw) {
+    const str = String(raw || '').trim();
+    if (!str) return '';
+    const idx = str.indexOf(HASH_PREFIX);
+    if (idx !== -1) {
+      return str.slice(idx + HASH_PREFIX.length).split(/[&\s?#]/)[0];
+    }
+    if (str.startsWith('htk_roster=')) {
+      return str.slice('htk_roster='.length).split(/[&\s?#]/)[0];
+    }
+    return str.split(/[&\s?#]/)[0];
+  }
+
+  function setStatus(msg, isErr) {
+    const el = document.getElementById('p41-status');
+    if (!el) return;
+    el.style.color = isErr ? '#f87171' : '#4ade80';
+    el.textContent = msg;
+  }
+
+  function syncLabels() {
+    const en = isEN();
+    const t = document.getElementById('p41-title');
+    const m = document.getElementById('p41-merge-lbl');
+    if (t) t.textContent = en ? '🔗 Part 33 Roster & Star URL Preset (Part 41)' : '🔗 Part 33 名簿・スター URL共有 (Part 41)';
+    if (m) m.textContent = en ? 'Merge with existing' : '既存を保持してマージ (Merge)';
+  }
+
+  function applyDecodedPreset(decoded, merge, announce) {
+    if (!decoded || !decoded.roster.length) return false;
+    const cur = readP33();
+    const nextRoster = merge ? cur.roster.slice() : [];
+    const nextStars = merge ? Object.assign({}, cur.stars) : {};
+
+    decoded.roster.forEach(name => {
+      if (!nextRoster.includes(name)) nextRoster.push(name);
+    });
+    Object.keys(decoded.stars).forEach(name => {
+      const val = decoded.stars[name];
+      nextStars[name] = merge ? Math.max(Number(nextStars[name] || 0), val) : val;
+    });
+
+    writeP33({
+      roster: nextRoster,
+      stars: nextStars,
+      fairMode: merge ? cur.fairMode : decoded.fairMode
+    });
+
+    if (announce) {
+      const msg = isEN()
+        ? `Decoded ${decoded.roster.length} students (${merge ? 'merged' : 'replaced'}).`
+        : `${decoded.roster.length}名のプリセットを${merge ? 'マージ' : '上書き'}復元しました。`;
+      setStatus(msg, false);
+      try { AudioSys.sfx(988, 0.14, 'triangle'); } catch (e) {}
+      if (typeof showBanner === 'function') showBanner(`🔗 ${msg}`);
+    }
+    return true;
+  }
+
+  window._p41GenerateURL = function() {
+    syncLabels();
+    const encoded = encodePreset(readP33());
+    const base = `${location.origin}${location.pathname}${location.search}`;
+    const shareUrl = `${base}${HASH_PREFIX}${encoded}`;
+    try { history.replaceState(null, '', `${HASH_PREFIX}${encoded}`); } catch (e) { location.hash = `htk_roster=${encoded}`; }
+    const ta = document.getElementById('p41-url-text');
+    if (ta) ta.value = shareUrl;
+    setStatus(isEN() ? 'Shareable URL hash generated.' : '共有URLハッシュを生成しました。', false);
+    try { AudioSys.sfx(1046, 0.14, 'triangle'); } catch (e) {}
+  };
+
+  window._p41CopyURL = function() {
+    const ta = document.getElementById('p41-url-text');
+    if (!ta) return;
+    if (!ta.value.trim()) window._p41GenerateURL();
+    const txt = ta.value.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(
+        () => setStatus(isEN() ? 'Copied to clipboard.' : 'クリップボードにコピーしました。', false),
+        () => { ta.select(); document.execCommand('copy'); setStatus(isEN() ? 'Copied.' : 'コピーしました。', false); }
+      );
+    } else {
+      ta.select();
+      document.execCommand('copy');
+      setStatus(isEN() ? 'Copied.' : 'コピーしました。', false);
+    }
+  };
+
+  window._p41ApplyInput = function() {
+    const ta = document.getElementById('p41-url-text');
+    const merge = !!document.getElementById('p41-merge-chk')?.checked;
+    const encoded = extractEncodedFromInput(ta ? ta.value : '');
+    let decoded = null;
+    try { decoded = decodePreset(encoded); } catch (e) { decoded = null; }
+    if (!decoded) {
+      setStatus(isEN() ? 'Invalid preset hash or URL.' : 'URLまたはハッシュの形式が正しくありません。', true);
+      return;
+    }
+    applyDecodedPreset(decoded, merge, true);
+  };
+
+  window._p41ClearHash = function() {
+    try { history.replaceState(null, '', `${location.pathname}${location.search}`); } catch (e) { location.hash = ''; }
+    const ta = document.getElementById('p41-url-text');
+    if (ta) ta.value = '';
+    setStatus(isEN() ? 'URL hash cleared.' : 'URLハッシュを削除しました。', false);
+  };
+
+  function openP41Modal() {
+    if (typeof state !== 'undefined') state.mode = 'p41';
+    document.getElementById('p41-modal').style.display = 'flex';
+    window._p41GenerateURL();
+    if (typeof GPNav !== 'undefined' && GPNav.set) GPNav.set('[data-nav="p41"]', 2);
+  }
+
+  window._p41Close = function() {
+    document.getElementById('p41-modal').style.display = 'none';
+    if (typeof state !== 'undefined') {
+      state.mode = 'play';
+      state.interactCooldown = 0.5;
+    }
+    if (typeof GPNav !== 'undefined' && GPNav.clear) GPNav.clear();
+  };
+
+  function checkInitialHash() {
+    const h = String(location.hash || '');
+    if (!h.startsWith(HASH_PREFIX)) return;
+    const encoded = h.slice(HASH_PREFIX.length).split('&')[0];
+    try {
+      const decoded = decodePreset(encoded);
+      if (decoded && applyDecodedPreset(decoded, true, false)) {
+        if (typeof showBanner === 'function') {
+          showBanner(isEN()
+            ? `🔗 Loaded shared roster (${decoded.roster.length} students)!`
+            : `🔗 共有URLから名簿を読み込みました (${decoded.roster.length}名)！`);
+        }
+      }
+    } catch (e) {}
+  }
+
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    const b = document.createElement('button');
+    b.className = 'menu-btn setting';
+    b.setAttribute('data-nav', 'opt');
+    b.textContent = '🔗 名簿URL共有 (Part 41)';
+    b.onclick = () => {
+      if (typeof closeOptionsMenu === 'function') closeOptionsMenu();
+      openP41Modal();
+    };
+    optGrid.insertBefore(b, optGrid.lastElementChild);
+  }
+
+  const origBack = window.handleBackButton;
+  window.handleBackButton = function() {
+    if (typeof state !== 'undefined' && state.mode === 'p41') window._p41Close();
+    else if (origBack) origBack();
+  };
+
+  window.addEventListener('hashchange', checkInitialHash);
+  window.addEventListener('keydown', e => {
+    if (e.shiftKey && e.code === 'KeyU') {
+      e.preventDefault();
+      openP41Modal();
+    } else if (e.code === 'Escape' && document.getElementById('p41-modal').style.display === 'flex') {
+      window._p41Close();
+    }
+  });
+
+  checkInitialHash();
+})();
+</script>
+<!-- ==========================================
+     EXPANSION PART 42: UNSTOPPABLE MULTI-SUBJECT
+     QUIZ ARENA (PYTHON, EN, KANJI, MATH, SCI, SOC)
+========================================== -->
+<style>
+  #p42-modal {
+    position: fixed; inset: 0; z-index: 9950; display: none;
+    background: rgba(7, 11, 24, 0.92); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .p42-card {
+    width: min(780px, 96vw); max-height: 92dvh; overflow-y: auto;
+    background: linear-gradient(145deg, #0f172a, #1e1b4b);
+    border: 3px solid #a855f7; border-radius: 22px; padding: 18px;
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.42); color: #f8fafc; text-align: center;
+  }
+  .p42-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .p42-top h2 { font-size: 19px; color: #fde047; margin: 0; }
+  .p42-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;
+    background: rgba(255,255,255,0.06); border: 1.5px solid rgba(125,211,252,0.35);
+    border-radius: 14px; padding: 8px 10px; margin-bottom: 12px; font-size: 12px; font-weight: 800;
+  }
+  .p42-select {
+    background: #0b1120; color: #fde047; border: 1.5px solid #38bdf8;
+    border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 800;
+  }
+  .p42-cats {
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px;
+  }
+  .p42-cat-btn {
+    background: rgba(30,41,59,0.9); border: 1.5px solid #64748b; color: #e2e8f0;
+    border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 900; cursor: pointer;
+  }
+  .p42-cat-btn.active { background: rgba(168,85,247,0.45); border-color: #fde047; color: #fef08a; }
+  .p42-qbox {
+    background: rgba(15,23,42,0.9); border: 2px solid #38bdf8; border-radius: 18px;
+    padding: 18px 16px; margin-bottom: 12px;
+  }
+  .p42-qtag { font-size: 11px; font-weight: 900; color: #7dd3fc; margin-bottom: 6px; }
+  .p42-qtext { font-size: 22px; font-weight: 900; color: #fde047; line-height: 1.4; }
+  .p42-qhint { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
+  .p42-choices {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  @media (max-width: 540px) { .p42-choices { grid-template-columns: 1fr; } }
+  .p42-choice {
+    background: rgba(30,41,59,0.94); border: 2px solid #38bdf8; border-radius: 14px;
+    padding: 13px 12px; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
+  }
+  .p42-choice.ok { background: rgba(34,197,94,0.45) !important; border-color: #4ade80 !important; }
+  .p42-choice.no { background: rgba(239,68,68,0.45) !important; border-color: #f87171 !important; }
+  .p42-fb { min-height: 24px; font-size: 14px; font-weight: 900; margin: 10px 0 4px; }
+</style>
+
+<div id="p42-modal">
+  <div class="p42-card">
+    <div class="p42-top">
+      <h2 id="p42-title">🧠 無限クイズアリーナ (Part 42)</h2>
+      <button class="cine-btn danger" data-nav="p42" onclick="window._p42Close()">✖ 閉じる (Esc)</button>
+    </div>
+
+    <div class="p42-bar">
+      <span id="p42-who-lbl">👤 Student:</span>
+      <select class="p42-select" id="p42-student" onchange="window._p42PickStudent(this.value)"></select>
+      <button class="cine-btn" onclick="window._p42RandStudent()">🎲</button>
+      <span id="p42-score" style="color:#fde047;">Score: 0</span>
+      <span id="p42-streak" style="color:#f472b6;">Streak: 0</span>
+      <span id="p42-qnum" style="color:#7dd3fc;">Q#1</span>
+    </div>
+
+    <div class="p42-cats" id="p42-cats"></div>
+
+    <div class="p42-qbox">
+      <div class="p42-qtag" id="p42-qtag">SUBJECT</div>
+      <div class="p42-qtext" id="p42-qtext">Loading...</div>
+      <div class="p42-qhint" id="p42-qhint"></div>
+    </div>
+
+    <div class="p42-choices" id="p42-choices"></div>
+    <div class="p42-fb" id="p42-fb"></div>
+  </div>
+</div>
+
+<script>
+(function initExpansionPart42UnstoppableQuiz() {
+  "use strict";
+
+  const P33_KEY = 'htk_turn_stars_v1';
+  const BEST_KEY = 'htk_mega_quiz_best_v1';
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  const SUBJECTS = [
+    { id: 'all',     jp: '🌟 全教科ミックス', en: '🌟 All Mix' },
+    { id: 'python',  jp: '🐍 Python',         en: '🐍 Python' },
+    { id: 'english', jp: '🔤 英語',           en: '🔤 English' },
+    { id: 'kanji',   jp: '🈳 漢字',           en: '🈳 Kanji' },
+    { id: 'math',    jp: '📐 算数・数学',     en: '📐 Math' },
+    { id: 'science', jp: '🔬 理科',           en: '🔬 Science' },
+    { id: 'social',  jp: '🗺️ 社会',           en: '🗺️ Social' }
+  ];
+
+  // Curated bank (60+ questions across 6 subjects)
+  const BANK = {
+    python: [
+      { q: 'len([10, 20, 30]) =', opts: ['3', '30', '2', 'Error'], a: 0, h: 'List length' },
+      { q: 'type(3.14).__name__', opts: ['float', 'int', 'str', 'bool'], a: 0, h: 'Decimal type' },
+      { q: 'bool("")', opts: ['False', 'True', 'None', '0'], a: 0, h: 'Empty string truthiness' },
+      { q: '2 ** 4 =', opts: ['16', '8', '6', '12'], a: 0, h: 'Exponent operator' },
+      { q: '17 // 5 =', opts: ['3', '3.4', '2', '4'], a: 0, h: 'Floor division' },
+      { q: '17 % 5 =', opts: ['2', '3', '1', '0'], a: 0, h: 'Remainder (modulo)' },
+      { q: '"hallo".upper()', opts: ['HALLO', 'Hallo', 'hallo', 'TRUE'], a: 0, h: 'Uppercase method' },
+      { q: '[1, 2] + [3]', opts: ['[1, 2, 3]', '[4, 2]', 'Error', '[[1,2],3]'], a: 0, h: 'List concatenation' },
+      { q: 'Keyword to define a function?', opts: ['def', 'func', 'fn', 'lambda_def'], a: 0, h: 'Python syntax' },
+      { q: 'set([1, 1, 2, 3]) size?', opts: ['3', '4', '2', '1'], a: 0, h: 'Unique items' }
+    ],
+    english: [
+      { q: 'Past tense of "go"', opts: ['went', 'goed', 'gone', 'going'], a: 0, h: 'Irregular verb' },
+      { q: 'Plural of "child"', opts: ['children', 'childs', 'childrens', 'childes'], a: 0, h: 'Irregular plural' },
+      { q: 'Opposite of "ancient"', opts: ['modern', 'old', 'tiny', 'heavy'], a: 0, h: 'Antonym' },
+      { q: 'She ___ to school every day.', opts: ['goes', 'go', 'going', 'gone'], a: 0, h: '3rd person singular' },
+      { q: 'Synonym for "rapid"', opts: ['fast', 'slow', 'quiet', 'wide'], a: 0, h: 'Similar meaning' },
+      { q: 'Comparative of "good"', opts: ['better', 'gooder', 'more good', 'best'], a: 0, h: 'Irregular comparative' },
+      { q: 'Preposition: "___ Monday"', opts: ['on', 'in', 'at', 'to'], a: 0, h: 'Days of the week' },
+      { q: 'Past participle of "write"', opts: ['written', 'wrote', 'writed', 'writing'], a: 0, h: 'Verb form' },
+      { q: 'Pick the noun:', opts: ['freedom', 'quickly', 'bright', 'run'], a: 0, h: 'Part of speech' },
+      { q: 'Idiom "piece of cake" means:', opts: ['very easy', 'tasty dessert', 'hard test', 'birthday'], a: 0, h: 'Common idiom' }
+    ],
+    kanji: [
+      { q: '「図書館」の読み方は？', opts: ['としょかん', 'ずしょかん', 'としょでん', 'とじょかん'], a: 0, h: 'Library' },
+      { q: '「卒業」の読み方は？', opts: ['そつぎょう', 'そつごう', 'しゅつぎょう', 'そつりょう'], a: 0, h: 'Graduation' },
+      { q: '「天気」の反対の意味に近い語は？', opts: ['気象', '気温', '地震', '地形'], a: 0, h: 'Weather' },
+      { q: '「海」の部首は？', opts: ['さんずい', 'にんべん', 'くさかんむり', 'しんにょう'], a: 0, h: 'Water radical' },
+      { q: '「宿題」の読み方は？', opts: ['しゅくだい', 'やどだい', 'しゅくだ', 'じゅくだい'], a: 0, h: 'Homework' },
+      { q: '「星座」の読み方は？', opts: ['せいざ', 'ほしざ', 'しょうざ', 'てんざ'], a: 0, h: 'Constellation' },
+      { q: '「実験」の読み方は？', opts: ['じっけん', 'じつけん', 'みけん', 'じっかん'], a: 0, h: 'Experiment' },
+      { q: '「都道府県」で一番多い漢字数は？', opts: ['4文字', '3文字', '5文字', '2文字'], a: 0, h: 'Prefectures' },
+      { q: '「約束」の意味に近いのは？', opts: ['ちかい・きまり', 'わすれもの', 'りょこう', 'へんじ'], a: 0, h: 'Promise' },
+      { q: '「花火」の読み方は？', opts: ['はなび', 'かび', 'えんか', 'ひばな'], a: 0, h: 'Fireworks' }
+    ],
+    math: [
+      { q: '12 × 12 =', opts: ['144', '124', '132', '156'], a: 0, h: 'Multiplication' },
+      { q: 'sqrt(81) =', opts: ['9', '8', '7', '18'], a: 0, h: 'Square root' },
+      { q: '25% of 200 =', opts: ['50', '25', '75', '40'], a: 0, h: 'Percentage' },
+      { q: '3/4 + 1/4 =', opts: ['1', '4/8', '3/8', '2'], a: 0, h: 'Fractions' },
+      { q: 'Triangle interior angles sum?', opts: ['180°', '90°', '360°', '270°'], a: 0, h: 'Geometry' },
+      { q: 'Solve: 3x + 6 = 21', opts: ['x = 5', 'x = 9', 'x = 7', 'x = 3'], a: 0, h: 'Algebra' },
+      { q: 'GCD of 24 and 36?', opts: ['12', '6', '8', '18'], a: 0, h: 'Greatest common divisor' },
+      { q: '2^5 =', opts: ['32', '25', '16', '64'], a: 0, h: 'Powers of 2' },
+      { q: 'Area of 7×8 rectangle?', opts: ['56', '30', '49', '64'], a: 0, h: 'Area' },
+      { q: 'LCM of 4 and 6?', opts: ['12', '24', '10', '8'], a: 0, h: 'Least common multiple' }
+    ],
+    science: [
+      { q: 'Chemical symbol for Gold?', opts: ['Au', 'Ag', 'Gd', 'Go'], a: 0, h: 'Periodic table' },
+      { q: 'Planet closest to the Sun?', opts: ['Mercury', 'Venus', 'Mars', 'Earth'], a: 0, h: 'Solar system' },
+      { q: 'Water boils at sea level (C)?', opts: ['100°C', '90°C', '80°C', '120°C'], a: 0, h: 'Phase change' },
+      { q: 'Gas plants take in for photosynthesis?', opts: ['CO2', 'O2', 'He', 'Ne'], a: 0, h: 'Biology' },
+      { q: 'Speed of light approx.?', opts: ['300,000 km/s', '340 m/s', '150 km/h', '1,000 km/s'], a: 0, h: 'Physics' },
+      { q: 'Hardest natural mineral?', opts: ['Diamond', 'Quartz', 'Topaz', 'Talc'], a: 0, h: 'Mohs scale' },
+      { q: 'Force unit in SI?', opts: ['Newton (N)', 'Joule (J)', 'Watt (W)', 'Volt (V)'], a: 0, h: 'Mechanics' },
+      { q: 'Organ that pumps blood?', opts: ['Heart', 'Lungs', 'Liver', 'Kidney'], a: 0, h: 'Anatomy' },
+      { q: 'pH of pure water?', opts: ['7', '1', '14', '0'], a: 0, h: 'Chemistry' },
+      { q: 'Nearest star to Earth?', opts: ['The Sun', 'Sirius', 'Polaris', 'Vega'], a: 0, h: 'Astronomy' }
+    ],
+    social: [
+      { q: 'Capital of Japan?', opts: ['Tokyo', 'Osaka', 'Kyoto', 'Yokohama'], a: 0, h: 'Geography' },
+      { q: 'Longest river in the world (classic)?', opts: ['Nile', 'Amazon', 'Danube', 'Thames'], a: 0, h: 'World rivers' },
+      { q: 'Smallest continent by area?', opts: ['Australia', 'Europe', 'Antarctica', 'Asia'], a: 0, h: 'Continents' },
+      { q: 'Mount Fuji is on which island?', opts: ['Honshu', 'Hokkaido', 'Kyushu', 'Shikoku'], a: 0, h: 'Japan geography' },
+      { q: 'Currency of the UK?', opts: ['Pound Sterling', 'Euro', 'Franc', 'Kronor'], a: 0, h: 'Currencies' },
+      { q: 'Equator passes through which ocean?', opts: ['Pacific', 'Arctic', 'Southern', 'None'], a: 0, h: 'Oceans' },
+      { q: 'Capital of Canada?', opts: ['Ottawa', 'Toronto', 'Vancouver', 'Montreal'], a: 0, h: 'North America' },
+      { q: 'UN headquarters city?', opts: ['New York', 'Geneva', 'London', 'Vienna'], a: 0, h: 'Civics' },
+      { q: 'Prefecture with Yokohama?', opts: ['Kanagawa', 'Chiba', 'Saitama', 'Tokyo'], a: 0, h: 'Kanto region' },
+      { q: 'Compass direction opposite East?', opts: ['West', 'North', 'South', 'Northeast'], a: 0, h: 'Directions' }
+    ]
+  };
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Procedural unstoppable generators so questions never stop
+  function genProceduralQuestion(subj) {
+    const pick = subj === 'all'
+      ? ['python', 'math', 'english', 'science', 'social'][Math.floor(Math.random() * 5)]
+      : subj;
+
+    if (pick === 'math') {
+      const mode = Math.floor(Math.random() * 3);
+      if (mode === 0) {
+        const a = 6 + Math.floor(Math.random() * 19);
+        const b = 4 + Math.floor(Math.random() * 15);
+        const ans = a * b;
+        const opts = shuffle([ans, ans + a, Math.max(1, ans - b), ans + 10]).map(String);
+        return { subj: 'math', q: `${a} × ${b} = ?`, opts, a: opts.indexOf(String(ans)), h: 'Mental math' };
+      }
+      if (mode === 1) {
+        const x = 2 + Math.floor(Math.random() * 12);
+        const c = 3 + Math.floor(Math.random() * 14);
+        const total = 2 * x + c;
+        const opts = shuffle([x, x + 2, Math.max(1, x - 1), x + 5]).map(v => `x = ${v}`);
+        return { subj: 'math', q: `2x + ${c} = ${total}`, opts, a: opts.indexOf(`x = ${x}`), h: 'Solve for x' };
+      }
+      const n = 2 + Math.floor(Math.random() * 9);
+      const ans = n * n;
+      const opts = shuffle([ans, ans + n, Math.max(1, ans - 2), ans + 6]).map(String);
+      return { subj: 'math', q: `${n}² = ?`, opts, a: opts.indexOf(String(ans)), h: 'Square number' };
+    }
+
+    if (pick === 'python') {
+      const a = 2 + Math.floor(Math.random() * 8);
+      const b = 2 + Math.floor(Math.random() * 5);
+      const ans = a * b + 1;
+      const opts = shuffle([ans, a + b, a * b, ans + 3]).map(String);
+      return { subj: 'python', q: `len(list(range(${a * b + 1})))` , opts, a: opts.indexOf(String(ans)), h: 'range() count' };
+    }
+
+    const pool = BANK[pick] || BANK.english;
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    return Object.assign({ subj: pick }, item);
+  }
+
+  const st = {
+    subject: 'all',
+    queue: [],
+    qNum: 0,
+    score: 0,
+    streak: 0,
+    best: Number(localStorage.getItem(BEST_KEY) || 0),
+    student: '',
+    locked: false
+  };
+
+  function getRosterData() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(P33_KEY) || 'null');
+      if (raw && Array.isArray(raw.roster) && raw.roster.length) return raw;
+    } catch (e) {}
+    return { roster: ['Hana', 'Ren', 'Yuto', 'Sakura', 'Haruto', 'Honoka'], stars: {} };
+  }
+
+  function refreshStudents() {
+    const data = getRosterData();
+    const sel = document.getElementById('p42-student');
+    if (!sel) return;
+    if (!st.student || !data.roster.includes(st.student)) st.student = data.roster[0];
+    sel.innerHTML = data.roster.map(n => `<option value="${n}" ${n === st.student ? 'selected' : ''}>${n}</option>`).join('');
+  }
+
+  function refillQueue() {
+    const items = [];
+    if (st.subject === 'all') {
+      Object.keys(BANK).forEach(k => BANK[k].forEach(q => items.push(Object.assign({ subj: k }, q))));
+    } else {
+      (BANK[st.subject] || []).forEach(q => items.push(Object.assign({ subj: st.subject }, q)));
+    }
+    st.queue = shuffle(items);
+  }
+
+  function nextQuestion() {
+    if (!st.queue.length) refillQueue();
+    const base = st.queue.length ? st.queue.pop() : genProceduralQuestion(st.subject);
+    const qObj = (st.qNum > 0 && st.qNum % 4 === 0) ? genProceduralQuestion(st.subject) : base;
+
+    const correctText = qObj.opts[qObj.a];
+    const shuffledOpts = shuffle(qObj.opts);
+    const ansIdx = shuffledOpts.indexOf(correctText);
+
+    st.qNum++;
+    st.locked = false;
+    st.current = { subj: qObj.subj || st.subject, q: qObj.q, h: qObj.h || '', opts: shuffledOpts, a: ansIdx };
+    renderQuiz();
+  }
+
+  function renderCats() {
+    const en = isEN();
+    document.getElementById('p42-cats').innerHTML = SUBJECTS.map(s => `
+      <button class="p42-cat-btn ${st.subject === s.id ? 'active' : ''}" onclick="window._p42SetSubject('${s.id}')">
+        ${en ? s.en : s.jp}
+      </button>
+    `).join('');
+  }
+
+  function renderQuiz() {
+    const en = isEN();
+    document.getElementById('p42-title').textContent = en
+      ? '🧠 Unstoppable Quiz Arena (Part 42)'
+      : '🧠 無限クイズアリーナ (Part 42)';
+    document.getElementById('p42-who-lbl').textContent = en ? '👤 Student:' : '👤 生徒:';
+    document.getElementById('p42-score').textContent = `${en ? 'Score' : 'スコア'}: ${st.score} (Best ${st.best})`;
+    document.getElementById('p42-streak').textContent = `${en ? 'Streak' : '連続'}: ${st.streak}`;
+    document.getElementById('p42-qnum').textContent = `Q#${st.qNum}`;
+
+    const q = st.current;
+    if (!q) return;
+    const sMeta = SUBJECTS.find(s => s.id === q.subj) || SUBJECTS[0];
+    document.getElementById('p42-qtag').textContent = en ? sMeta.en : sMeta.jp;
+    document.getElementById('p42-qtext').textContent = q.q;
+    document.getElementById('p42-qhint').textContent = q.h || '';
+    document.getElementById('p42-fb').textContent = '';
+
+    document.getElementById('p42-choices').innerHTML = q.opts.map((opt, idx) => `
+      <button class="p42-choice" id="p42-opt-${idx}" data-nav="p42q" onclick="window._p42Answer(${idx})">${opt}</button>
+    `).join('');
+    if (typeof GPNav !== 'undefined' && GPNav.set) GPNav.set('[data-nav="p42q"]', 2);
+  }
+
+  function awardStar(name, delta) {
+    if (!name) return;
+    if (typeof window._p33AddStar === 'function') {
+      window._p33AddStar(name, delta);
+      return;
+    }
+    const data = getRosterData();
+    data.stars = data.stars || {};
+    data.stars[name] = Math.max(0, Number(data.stars[name] || 0) + delta);
+    try { localStorage.setItem(P33_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  window._p42PickStudent = name => { st.student = name; };
+  window._p42RandStudent = () => {
+    const r = getRosterData().roster;
+    if (!r.length) return;
+    st.student = r[Math.floor(Math.random() * r.length)];
+    refreshStudents();
+  };
+  window._p42SetSubject = id => {
+    st.subject = id;
+    st.queue = [];
+    renderCats();
+    nextQuestion();
+  };
+
+  window._p42Answer = idx => {
+    if (st.locked || !st.current) return;
+    st.locked = true;
+    const q = st.current;
+    const btn = document.getElementById('p42-opt-' + idx);
+    const okBtn = document.getElementById('p42-opt-' + q.a);
+    const fb = document.getElementById('p42-fb');
+
+    if (idx === q.a) {
+      st.streak++;
+      st.score += 100 + Math.min(100, st.streak * 15);
+      if (st.score > st.best) {
+        st.best = st.score;
+        try { localStorage.setItem(BEST_KEY, String(st.best)); } catch (e) {}
+      }
+      if (btn) btn.classList.add('ok');
+      awardStar(st.student, 1);
+      if (fb) {
+        fb.style.color = '#4ade80';
+        fb.textContent = isEN() ? `✨ Correct! +1 ⭐ to ${st.student}` : `✨ 正解！ ${st.student} に +1 ⭐`;
+      }
+      try { AudioSys.sfx(988, 0.13, 'triangle'); } catch (e) {}
+    } else {
+      st.streak = 0;
+      if (btn) btn.classList.add('no');
+      if (okBtn) okBtn.classList.add('ok');
+      if (fb) {
+        fb.style.color = '#f87171';
+        fb.textContent = isEN() ? `💡 Answer: ${q.opts[q.a]}` : `💡 正解: ${q.opts[q.a]}`;
+      }
+      try { AudioSys.sfx(220, 0.15, 'sawtooth'); } catch (e) {}
+    }
+
+    setTimeout(nextQuestion, 820);
+  };
+
+  function openP42() {
+    if (typeof state !== 'undefined') state.mode = 'p42';
+    refreshStudents();
+    renderCats();
+    if (!st.current) nextQuestion();
+    else renderQuiz();
+    document.getElementById('p42-modal').style.display = 'flex';
+  }
+
+  window._p42Close = () => {
+    document.getElementById('p42-modal').style.display = 'none';
+    if (typeof state !== 'undefined') {
+      state.mode = 'play';
+      state.interactCooldown = 0.5;
+    }
+    if (typeof GPNav !== 'undefined' && GPNav.clear) GPNav.clear();
+  };
+
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    const b = document.createElement('button');
+    b.className = 'menu-btn setting';
+    b.setAttribute('data-nav', 'opt');
+    b.textContent = '🧠 無限クイズアリーナ (Part 42)';
+    b.onclick = () => {
+      if (typeof closeOptionsMenu === 'function') closeOptionsMenu();
+      openP42();
+    };
+    optGrid.insertBefore(b, optGrid.lastElementChild);
+  }
+
+  const origBack = window.handleBackButton;
+  window.handleBackButton = function() {
+    if (typeof state !== 'undefined' && state.mode === 'p42') window._p42Close();
+    else if (origBack) origBack();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.shiftKey && e.code === 'KeyQ') {
+      e.preventDefault();
+      openP42();
+    } else if (e.code === 'Escape' && document.getElementById('p42-modal').style.display === 'flex') {
+      window._p42Close();
+    }
+  });
+})();
+</script>
+<!-- ==========================================
+     EXPANSION PART 43: EXTREME IMPOSSIBLE
+     ATHLETICS CHALLENGE (SKY GAUNTLET)
+========================================== -->
+<style>
+  #p43-hud {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9965;
+    display: none; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center;
+    background: rgba(15, 23, 42, 0.94); border: 2.5px solid #f43f5e; border-radius: 16px;
+    padding: 8px 16px; color: #f8fafc; font-size: 13px; font-weight: 900;
+    box-shadow: 0 8px 26px rgba(244, 63, 94, 0.42); pointer-events: auto;
+  }
+  .p43-pill {
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(125, 211, 252, 0.4);
+    border-radius: 999px; padding: 3px 10px; color: #fde047; font-family: monospace;
+  }
+</style>
+
+<div id="p43-hud">
+  <span id="p43-title">⚡ IMPOSSIBLE GAUNTLET</span>
+  <span class="p43-pill" id="p43-stage">CP 1/6</span>
+  <span class="p43-pill" id="p43-timer">0.0s</span>
+  <span class="p43-pill" id="p43-fails">Fails: 0</span>
+  <button class="cine-btn" id="p43-retry-btn" onclick="window._p43Respawn()">↩ CP (R)</button>
+  <button class="cine-btn danger" id="p43-exit-btn" onclick="window._p43Exit()">✖ Exit</button>
+</div>
+
+<script>
+(function initExpansionPart43ImpossibleAthletics() {
+  "use strict";
+
+  if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
+
+  const BEST_KEY = 'htk_impossible_best_v1';
+  const OX = 0, OZ = -360;
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  const courseGroup = new THREE.Group();
+  courseGroup.name = 'HALLO_IMPOSSIBLE_ATHLETICS_P43';
+  scene.add(courseGroup);
+
+  const deckMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.5 });
+  const neonPink = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+  const neonCyan = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  const hazardMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xea580c, emissiveIntensity: 0.55 });
+  const goalMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 0.65 });
+
+  // 6 Checkpoints (x, y, z)
+  const CHECKPOINTS = [
+    { x: OX, y: 12, z: OZ + 24 },
+    { x: OX, y: 16, z: OZ + 4 },
+    { x: OX, y: 22, z: OZ - 18 },
+    { x: OX, y: 29, z: OZ - 40 },
+    { x: OX, y: 37, z: OZ - 62 },
+    { x: OX, y: 46, z: OZ - 84 }
+  ];
+
+  const platforms = [];
+  const hazards = [];
+
+  function addDeck(w, h, d, x, y, z, mat, opts) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || deckMat);
+    m.position.set(x, y, z);
+    m.receiveShadow = true;
+    courseGroup.add(m);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.25, 0.14, d + 0.25), neonCyan);
+    trim.position.set(x, y + h / 2 + 0.04, z);
+    courseGroup.add(trim);
+    platforms.push(Object.assign({ mesh: m, x, y, z, w, h, d, baseX: x, baseY: y, baseZ: z }, opts || {}));
+    return m;
+  }
+
+  // Build 6-stage sky gauntlet
+  CHECKPOINTS.forEach((cp, idx) => {
+    const isGoal = idx === CHECKPOINTS.length - 1;
+    addDeck(isGoal ? 16 : 11, 1.4, 11, cp.x, cp.y, cp.z, isGoal ? goalMat : deckMat, { cpIndex: idx });
+  });
+
+  // Stage 1 -> 2: Razor beam
+  addDeck(2.2, 0.9, 14, OX, 14, OZ + 14, deckMat, {});
+  // Stage 2 -> 3: Sweeping pendulum bar
+  addDeck(5.5, 1.0, 14, OX, 19, OZ - 7, deckMat, {});
+  const pend1 = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.1, 1.1), hazardMat);
+  pend1.position.set(OX, 20.6, OZ - 7);
+  courseGroup.add(pend1);
+  hazards.push({ mesh: pend1, type: 'swing', pivotX: OX, pivotY: 20.6, z: OZ - 7, speed: 3.1, amp: 1.15, phase: 0 });
+
+  // Stage 3 -> 4: Oscillating piston blocks
+  for (let i = 0; i < 3; i++) {
+    addDeck(4.4, 1.0, 4.4, OX, 25.5 + i * 1.1, OZ - 25 - i * 4.5, deckMat, {
+      moveAxis: 'x', moveAmp: 5.5, moveSpeed: 2.3 + i * 0.45, phase: i * 1.4
+    });
+  }
+
+  // Stage 4 -> 5: Vanishing / pulsing tiles
+  for (let i = 0; i < 3; i++) {
+    addDeck(4.2, 1.0, 4.2, OX + (i - 1) * 2.4, 33 + i * 1.4, OZ - 47 - i * 4.5, neonPink, {
+      pulse: true, period: 2.8, phase: i * 0.85
+    });
+  }
+
+  // Stage 5 -> 6: Twin sweepers on final climb
+  addDeck(6.2, 1.0, 15, OX, 41.8, OZ - 73, deckMat, {});
+  const sweep2 = new THREE.Mesh(new THREE.BoxGeometry(12, 0.9, 0.9), hazardMat);
+  sweep2.position.set(OX, 43.2, OZ - 73);
+  courseGroup.add(sweep2);
+  hazards.push({ mesh: sweep2, type: 'spin', x: OX, y: 43.2, z: OZ - 73, speed: 2.6, phase: 0.5 });
+
+  // Summit beacon
+  const goalBeacon = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 22, 12, 1, true), new THREE.MeshBasicMaterial({
+    color: 0xfacc15, transparent: true, opacity: 0.28, side: THREE.DoubleSide
+  }));
+  goalBeacon.position.set(OX, 57, OZ - 84);
+  courseGroup.add(goalBeacon);
+
+  const st = {
+    active: false,
+    cpIndex: 0,
+    elapsed: 0,
+    fails: 0,
+    best: Number(localStorage.getItem(BEST_KEY) || 0),
+    cleared: false,
+    prevBtn: {}
+  };
+
+  function syncHUD() {
+    const en = isEN();
+    const hud = document.getElementById('p43-hud');
+    if (!hud) return;
+    document.getElementById('p43-title').textContent = en ? '⚡ IMPOSSIBLE GAUNTLET' : '⚡ 超難関アスレチック';
+    document.getElementById('p43-stage').textContent = `CP ${st.cpIndex + 1}/${CHECKPOINTS.length}`;
+    document.getElementById('p43-timer').textContent = `${st.elapsed.toFixed(1)}s`;
+    document.getElementById('p43-fails').textContent = `${en ? 'Fails' : '落下'}: ${st.fails}`;
+    document.getElementById('p43-retry-btn').textContent = en ? '↩ CP (R)' : '↩ 復帰 (R)';
+    document.getElementById('p43-exit-btn').textContent = en ? '✖ Exit' : '✖ 終了';
+  }
+
+  function placeAtCP(idx) {
+    const cp = CHECKPOINTS[Math.max(0, Math.min(CHECKPOINTS.length - 1, idx))];
+    st.cpIndex = idx;
+    if (typeof players !== 'undefined' && players[0]) {
+      players[0].mesh.position.set(cp.x, cp.y + 1.1, cp.z);
+      players[0].vy = 0;
+    }
+    syncHUD();
+  }
+
+  function startImpossible() {
+    if (typeof players === 'undefined' || !players[0]) return;
+    st.active = true;
+    st.cpIndex = 0;
+    st.elapsed = 0;
+    st.fails = 0;
+    st.cleared = false;
+    if (typeof state !== 'undefined') state.mode = 'impossible';
+    placeAtCP(0);
+    document.getElementById('p43-hud').style.display = 'flex';
+    try { AudioSys.sfx(880, 0.16, 'triangle'); } catch (e) {}
+    if (typeof showBanner === 'function') {
+      showBanner(isEN() ? '⚡ Impossible Athletics started! Reach CP 6/6!' : '⚡ 超難関アスレチック開始！頂上CP 6/6を目指せ！');
+    }
+  }
+
+  window._p43Respawn = function() {
+    if (!st.active) return;
+    st.fails++;
+    placeAtCP(st.cpIndex);
+    try { AudioSys.sfx(240, 0.14, 'sawtooth'); } catch (e) {}
+  };
+
+  window._p43Exit = function() {
+    st.active = false;
+    document.getElementById('p43-hud').style.display = 'none';
+    if (typeof state !== 'undefined') {
+      state.mode = 'play';
+      state.interactCooldown = 0.5;
+    }
+    if (typeof players !== 'undefined' && players[0]) {
+      players[0].mesh.position.set(0, 1, 24);
+      players[0].vy = 0;
+    }
+  };
+
+  // Options Menu Shortcut
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    const b = document.createElement('button');
+    b.className = 'menu-btn danger';
+    b.setAttribute('data-nav', 'opt');
+    b.textContent = '⚡ インポッシブル・アスレチック (Part 43)';
+    b.onclick = () => {
+      if (typeof closeOptionsMenu === 'function') closeOptionsMenu();
+      startImpossible();
+    };
+    optGrid.insertBefore(b, optGrid.lastElementChild);
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.shiftKey && e.code === 'KeyA') {
+      e.preventDefault();
+      if (st.active) window._p43Exit();
+      else startImpossible();
+    } else if (st.active && e.code === 'KeyR') {
+      window._p43Respawn();
+    } else if (st.active && e.code === 'Escape') {
+      window._p43Exit();
+    }
+  });
+
+  // Course physics & DualSense assist
+  const clk = new THREE.Clock();
+  function tickImpossible() {
+    requestAnimationFrame(tickImpossible);
+    try {
+      const dt = Math.min(clk.getDelta(), 0.05);
+      const t = clk.elapsedTime;
+
+      // Animate moving/pulsing decks
+      for (let i = 0; i < platforms.length; i++) {
+        const p = platforms[i];
+        if (p.moveAxis === 'x') {
+          p.x = p.baseX + Math.sin(t * p.moveSpeed + p.phase) * p.moveAmp;
+          p.mesh.position.x = p.x;
+        }
+        if (p.pulse) {
+          const wave = Math.sin(t * (Math.PI * 2 / p.period) + p.phase);
+          const solid = wave > -0.25;
+          p.mesh.visible = solid;
+          p.activeSolid = solid;
+        } else {
+          p.activeSolid = true;
+        }
+      }
+
+      // Animate hazards
+      for (let i = 0; i < hazards.length; i++) {
+        const h = hazards[i];
+        if (h.type === 'swing') {
+          h.mesh.rotation.z = Math.sin(t * h.speed + h.phase) * h.amp;
+        } else if (h.type === 'spin') {
+          h.mesh.rotation.y = t * h.speed + h.phase;
+        }
+      }
+
+      if (!st.active || typeof players === 'undefined' || !players[0]) return;
+
+      if (!st.cleared) st.elapsed += dt;
+
+      // PS5 DualSense quick retry (□) & exit (△)
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const gp = pads[0];
+      if (gp) {
+        const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+        if (b(2) && !st.prevBtn[2]) window._p43Respawn();
+        if (b(3) && !st.prevBtn[3]) window._p43Exit();
+        for (let i = 0; i < 16; i++) st.prevBtn[i] = b(i);
+      }
+
+      const p1 = players[0];
+      const pos = p1.mesh.position;
+
+      // Check checkpoint progression
+      for (let i = st.cpIndex + 1; i < CHECKPOINTS.length; i++) {
+        const cp = CHECKPOINTS[i];
+        if (Math.hypot(pos.x - cp.x, pos.z - cp.z) < 5.5 && Math.abs(pos.y - cp.y) < 3.8) {
+          st.cpIndex = i;
+          try { AudioSys.sfx(988 + i * 70, 0.16, 'triangle'); } catch (e) {}
+          if (i === CHECKPOINTS.length - 1 && !st.cleared) {
+            st.cleared = true;
+            const timeSec = Number(st.elapsed.toFixed(1));
+            if (!st.best || timeSec < st.best) {
+              st.best = timeSec;
+              try { localStorage.setItem(BEST_KEY, String(st.best)); } catch (e) {}
+            }
+            if (typeof showBanner === 'function') {
+              showBanner(isEN()
+                ? `🏆 IMPOSSIBLE CLEARED! ${timeSec}s (Best: ${st.best}s)`
+                : `🏆 超難関クリア！ ${timeSec}秒 (ベスト: ${st.best}秒)`);
+            }
+          } else if (typeof showBanner === 'function') {
+            showBanner(isEN() ? `🚩 Checkpoint ${i + 1}/${CHECKPOINTS.length}!` : `🚩 チェックポイント ${i + 1}/${CHECKPOINTS.length}！`);
+          }
+        }
+      }
+
+      // Platform support & hazard knockback
+      let supportedY = -999;
+      for (let i = 0; i < platforms.length; i++) {
+        const p = platforms[i];
+        if (!p.activeSolid) continue;
+        const topY = p.y + p.h / 2;
+        if (Math.abs(pos.x - p.x) <= p.w / 2 + 0.45 && Math.abs(pos.z - p.z) <= p.d / 2 + 0.45) {
+          if (pos.y >= topY - 1.2 && pos.y <= topY + 1.4 && p1.vy <= 0.5) {
+            supportedY = Math.max(supportedY, topY);
+          }
+        }
+      }
+      if (supportedY > -900) {
+        pos.y = supportedY;
+        p1.vy = 0;
+      }
+
+      for (let i = 0; i < hazards.length; i++) {
+        const h = hazards[i];
+        const hx = h.pivotX || h.x || OX;
+        const hy = h.pivotY || h.y || 0;
+        if (Math.hypot(pos.x - hx, pos.z - h.z) < 4.4 && Math.abs(pos.y - hy) < 1.5) {
+          window._p43Respawn();
+          return;
+        }
+      }
+
+      // Fall-out respawn
+      const cpFloor = CHECKPOINTS[st.cpIndex].y - 9;
+      if (pos.y < cpFloor) {
+        window._p43Respawn();
+        return;
+      }
+
+      syncHUD();
+    } catch (e) {}
+  }
+
+  tickImpossible();
+})();
+</script>
+<!-- ==========================================
+     EXPANSION PART 44: IMPOSSIBLE GAUNTLET
+     BRONZE / SILVER / GOLD MEDAL TIERS
+========================================== -->
+<style>
+  #p44-medal-pill {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 9966;
+    display: none; align-items: center; gap: 6px;
+    background: rgba(15, 23, 42, 0.92); border: 2px solid #facc15; border-radius: 999px;
+    padding: 4px 12px; color: #fef08a; font-size: 12px; font-weight: 900;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45); pointer-events: none;
+  }
+</style>
+
+<div id="p44-medal-pill">
+  <span id="p44-medal-icon">🔒</span>
+  <span id="p44-medal-txt">Medal: None</span>
+</div>
+
+<script>
+(function initExpansionPart44GauntletMedals() {
+  "use strict";
+
+  const BEST_KEY = 'htk_impossible_best_v1';
+  const MEDAL_KEY = 'htk_impossible_medal_v1';
+  const TIERS = {
+    none:   { rank: 0, icon: '🔒', en: 'No Medal',       jp: 'メダル未獲得', color: '#94a3b8' },
+    bronze: { rank: 1, icon: '🥉', en: 'Bronze Medal',   jp: 'ブロンズメダル', color: '#fb923c' },
+    silver: { rank: 2, icon: '🥈', en: 'Silver Medal',   jp: 'シルバーメダル', color: '#e2e8f0' },
+    gold:   { rank: 3, icon: '🥇', en: 'Gold Medal',     jp: 'ゴールドメダル', color: '#fde047' }
+  };
+
+  const isEN = () => localStorage.getItem('htk_lang_v2') === 'en';
+
+  function tierForTime(sec) {
+    const t = Number(sec);
+    if (!Number.isFinite(t) || t <= 0) return 'none';
+    if (t <= 45) return 'gold';
+    if (t <= 75) return 'silver';
+    return 'bronze';
+  }
+
+  function loadStoredMedal() {
+    try {
+      const m = localStorage.getItem(MEDAL_KEY);
+      return TIERS[m] ? m : 'none';
+    } catch (e) {
+      return 'none';
+    }
+  }
+
+  let currentMedal = loadStoredMedal();
+  let lastBestSeen = Number(localStorage.getItem(BEST_KEY) || 0);
+
+  function saveMedal(tier) {
+    currentMedal = tier;
+    try { localStorage.setItem(MEDAL_KEY, tier); } catch (e) {}
+  }
+
+  function syncPill() {
+    const pill = document.getElementById('p44-medal-pill');
+    const p43Hud = document.getElementById('p43-hud');
+    const iconEl = document.getElementById('p44-medal-icon');
+    const txtEl = document.getElementById('p44-medal-txt');
+    if (!pill || !iconEl || !txtEl) return;
+
+    const info = TIERS[currentMedal] || TIERS.none;
+    const best = Number(localStorage.getItem(BEST_KEY) || 0);
+    iconEl.textContent = info.icon;
+    pill.style.borderColor = info.color;
+    pill.style.color = info.color;
+    txtEl.textContent = isEN()
+      ? `${info.en}${best > 0 ? ` (${best.toFixed(1)}s)` : ''}`
+      : `${info.jp}${best > 0 ? ` (${best.toFixed(1)}s)` : ''}`;
+
+    pill.style.display = (p43Hud && p43Hud.style.display !== 'none') ? 'flex' : 'none';
+  }
+
+  function evaluateBestTime(announceUpgrade) {
+    const best = Number(localStorage.getItem(BEST_KEY) || 0);
+    const earned = tierForTime(best);
+    const prevInfo = TIERS[currentMedal] || TIERS.none;
+    const nextInfo = TIERS[earned] || TIERS.none;
+
+    if (nextInfo.rank > prevInfo.rank) {
+      saveMedal(earned);
+      if (announceUpgrade) {
+        try {
+          AudioSys.sfx(988, 0.14, 'triangle');
+          setTimeout(() => AudioSys.sfx(1318, 0.22, 'sine'), 120);
+        } catch (e) {}
+        if (typeof showBanner === 'function') {
+          showBanner(isEN()
+            ? `${nextInfo.icon} ${nextInfo.en} earned! (Best: ${best.toFixed(1)}s)`
+            : `${nextInfo.icon} ${nextInfo.jp}獲得！ (ベスト: ${best.toFixed(1)}秒)`);
+        }
+      }
+    }
+    lastBestSeen = best;
+    syncPill();
+  }
+
+  window._p44GetMedalState = function() {
+    const best = Number(localStorage.getItem(BEST_KEY) || 0);
+    return {
+      medal: currentMedal,
+      bestSeconds: best,
+      thresholds: { goldMax: 45, silverMax: 75 }
+    };
+  };
+
+  const optGrid = document.getElementById('options-grid');
+  if (optGrid) {
+    const b = document.createElement('button');
+    b.className = 'menu-btn setting';
+    b.setAttribute('data-nav', 'opt');
+    b.textContent = '🏅 アスレチックメダル確認 (Part 44)';
+    b.onclick = () => {
+      evaluateBestTime(false);
+      const best = Number(localStorage.getItem(BEST_KEY) || 0);
+      const info = TIERS[currentMedal] || TIERS.none;
+      if (typeof showBanner === 'function') {
+        showBanner(isEN()
+          ? `${info.icon} ${info.en} | Gold <=45s, Silver <=75s${best > 0 ? ` | Best: ${best.toFixed(1)}s` : ''}`
+          : `${info.icon} ${info.jp} | 金45秒以下・銀75秒以下${best > 0 ? ` | ベスト: ${best.toFixed(1)}秒` : ''}`);
+      }
+    };
+    optGrid.insertBefore(b, optGrid.lastElementChild);
+  }
+
+  evaluateBestTime(false);
+  setInterval(() => {
+    const best = Number(localStorage.getItem(BEST_KEY) || 0);
+    if (best !== lastBestSeen) {
+      evaluateBestTime(true);
+    } else {
+      syncPill();
+    }
+  }, 500);
+})();
+</script>
 </body>
 </html>
